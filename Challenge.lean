@@ -12,6 +12,7 @@ public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Topology.UniformSpace.Completion
 
 @[expose] public section
+set_option maxSynthPendingDepth 3
 
 namespace Mathoverflow139806
 
