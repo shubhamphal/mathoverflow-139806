@@ -1,0 +1,942 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\loc}{\mathrm{loc}}
+\newcommand{\wk}{\mathrm{weak}}
+\newcommand{\im}{\mathrm{im}}
+\newcommand{\leandecl}[1]{\texttt{#1}}
+
+\title[Partial Differentiation on Weighted Planar Sobolev Spaces]{Surjectivity of Partial Differentiation on Weighted Planar\\Sobolev Spaces Containing Coordinate Exponentials and Projections}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 46E35, 47F05; Secondary 26D15, 35F05}
+\keywords{Weighted Sobolev space, smooth-core completion, partial differential
+operator, bounded linear right inverse, Muckenhoupt and Kufner--Opic local
+integrability condition, super-exponential Hardy inequality, anisotropic
+Gaussian Sobolev space}
+
+\begin{document}
+
+\begin{abstract}
+We resolve an open problem posed on MathOverflow by Ritwik (question 139806,
+19 August 2013) asking whether there exist a strictly positive measurable
+weight $\omega : \R^2 \to (0, \infty)$ and integers $k, p, q \ge 1$ such that
+the weighted Sobolev space $W^{k,p}(\R^2, \omega)$ defined by completion of the
+smooth core $C^{k,p}(\R^2, \omega)$ contains the coordinate projections
+$(x, y) \mapsto x, y$ and coordinate exponentials $(x, y) \mapsto e^x, e^y$,
+while $T(v) = \partial_x v$ extends to a surjective bounded linear operator
+from $W^{k,p}(\R^2, \omega)$ onto $W^{k-1,q}(\R^2, \omega)$. The answer is
+affirmative for all orders $k \ge 1$ and all exponents $1 \le p < \infty$ with
+$q = p$, via explicit Borel product weights
+$\omega_{k p}(x, y) = e^{-x^2}\sigma_{k p}(y) \le e^{-(x^2+y^2)}$ carrying
+dense super-critical rational zero-like spikes in $y$, where $\|T\| = 1$ and
+$T$ admits an explicit bounded linear right inverse $R$ whose exact minimum
+operator norm for $p = 2$ is $\sqrt{3/2}$ for every $k \ge 1$. Conversely, no
+weight satisfying a local Kufner--Opic $B_p$ condition on any open rectangle
+(hence no continuous positive weight, refuting the planar Gaussian candidate)
+and no classical weak-derivative space $W^{k,p}_{\wk}(\R^2, \omega)$ can be
+admissible for any $k \ge 1$ and $1 \le p, q < \infty$. We further prove the
+exact Kufner--Opic necessary and sufficient criterion for $k = 1$ and
+$1 < p < \infty$, the complete $q$-exponent trichotomy singling out $q = p$,
+sharp two-sided super-exponential Hardy inequalities for $e^{-|x|^\alpha}$
+(determining the exact constants $\Gamma(1 + 1/\alpha)$ in $L^1$, $1/\sqrt{2}$
+with all extremizers for $\alpha = p = 2$, $p$ for $\alpha = 1$, and the
+threshold $\alpha \ge 1$), and a smooth-Gaussian regular counterpart on the
+anisotropic spaces $W^{(1,m),p}(\R^2, e^{-(x^2+y^2)})$ for all $m \ge 0$. All
+results are formalized in Lean~4 with Mathlib using only standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Statement of Main Results}\label{sec:intro}
+
+\subsection{The problem and functional-analytic setup}\label{subsec:setup}
+
+On 19 August 2013, Ritwik posed the following question on
+MathOverflow~\cite{Ritwik2013} (with follow-up comments by Craig and Ritwik on
+potential asymmetric weights and higher-order derivatives). For a measurable,
+everywhere strictly positive weight $\omega : \R^2 \to (0, \infty)$, an integer
+$k \ge 0$, and an integrability exponent $1 \le p < \infty$, write
+$\mu_\omega = \omega(x, y)\,dx\,dy$ for the weighted Lebesgue measure on
+$\R^2$, and define the smooth core
+\[
+  C^{k,p}(\R^2, \omega) := \biggl\{ v \in C^k(\R^2) :
+    \|v\|_{W^{k,p}(\omega)} := \biggl( \sum_{|\alpha| \le k}
+      \int_{\R^2} |\partial^\alpha v(x, y)|^p\,\omega(x, y)\,dx\,dy
+    \biggr)^{1/p} < \infty \biggr\},
+\]
+where $\alpha = (\alpha_1, \alpha_2) \in \N^2$, $|\alpha| = \alpha_1 + \alpha_2$,
+and $\partial^\alpha v = \partial_y^{\alpha_2}\partial_x^{\alpha_1} v$. Equip
+the jet sum
+\[
+  J_{k,p}(\omega) := \bigoplus_{|\alpha| \le k} L^p(\R^2, \mu_\omega)
+\]
+with the $\ell^p$ direct-sum norm
+$\|U\|_{J_{k,p}(\omega)} := (\sum_{|\alpha| \le k} \|U_\alpha\|_{L^p(\mu_\omega)}^p)^{1/p}$
+(and the supremum norm for $p = \infty$). Since $\omega > 0$ everywhere, the
+smooth jet map
+\[
+  \iota_{k,p} : C^{k,p}(\R^2, \omega) \longrightarrow J_{k,p}(\omega),
+  \qquad
+  (\iota_{k,p} v)_\alpha := [\partial^\alpha v] \in L^p(\R^2, \mu_\omega),
+\]
+is a linear isometry. Following the completion definition specified
+in~\cite{Ritwik2013} (compare the completion framework of Kufner and
+Opic~\cite{KufnerOpic1984}, Chiad\`o Piat and Serra
+Cassano~\cite{ChiadoPiatSerraCassano1994}, Bouchitt\'e, Buttazzo, and
+Seppecher~\cite{BouchitteButtazzoSeppecher1997}, Zhikov~\cite{Zhikov1998}, and
+Maz'ya~\cite{Mazya2011}), the weighted Sobolev space $W^{k,p}(\R^2, \omega)$ is
+the closure in $J_{k,p}(\omega)$ of $\iota_{k,p}(C^{k,p}(\R^2, \omega))$; as
+$\iota_{k,p}(C^{k,p}(\R^2, \omega))$ is a linear subspace, $W^{k,p}(\R^2, \omega)$
+is a closed subspace of $J_{k,p}(\omega)$ linearly isometric to the abstract
+Cauchy completion of $C^{k,p}(\R^2, \omega)$. When $k = 0$,
+$\omega \in L^1(\R^2)$, and $1 \le q < \infty$, the core $C^{0,q}(\R^2, \omega)$
+is dense in $L^q(\R^2, \mu_\omega)$, so
+$W^{0,q}(\R^2, \omega) = L^q(\R^2, \mu_\omega)$.
+
+For $k \ge 1$ and $1 \le p, q \le \infty$, a bounded linear operator
+$T : W^{k,p}(\R^2, \omega) \to W^{k-1,q}(\R^2, \omega)$ \emph{extends}
+$\partial_x$ if every $v \in C^{k,p}(\R^2, \omega)$ satisfies
+$\partial_x v \in C^{k-1,q}(\R^2, \omega)$ and
+$T(\iota_{k,p} v) = \iota_{k-1,q}(\partial_x v)$; by density, such a $T$ is
+unique whenever it exists. When $q = p$, the ambient shift
+$(A_{k,p} U)_{(\beta_1, \beta_2)} := U_{(\beta_1+1, \beta_2)}$ is contractive
+and restricts to the canonical extension
+$T_{k,p,\omega} : W^{k,p}(\R^2, \omega) \to W^{k-1,p}(\R^2, \omega)$ with
+$\|T_{k,p,\omega}\| \le 1$.
+
+Call $(\omega, k, p, q)$ \emph{admissible} if simultaneously:
+\begin{enumerate}
+\item $(x, y) \mapsto x$ and $(x, y) \mapsto e^x$ belong to
+  $C^{k,p}(\R^2, \omega)$;
+\item $(x, y) \mapsto y$ and $(x, y) \mapsto e^y$ belong to
+  $C^{k,p}(\R^2, \omega)$;
+\item there exists a surjective bounded linear operator
+  $T : W^{k,p}(\R^2, \omega) \to W^{k-1,q}(\R^2, \omega)$ extending
+  $\partial_x$.
+\end{enumerate}
+Ritwik asked~\cite{Ritwik2013} whether there exist a measurable weight
+$\omega : \R^2 \to (0, \infty)$ and integers $k, p, q \ge 1$ for which
+$(\omega, k, p, q)$ is admissible, proposing the planar Gaussian
+$\gamma_2(x, y) := e^{-(x^2+y^2)}$ as a candidate.
+
+Two competing analytic mechanisms govern admissibility:
+\begin{itemize}
+\item \emph{Longitudinal super-exponential integration in $x$.} Membership of
+  $e^x$ in $L^p(\R, e^{-|x|^\alpha}\,dx)$ requires $\alpha > 1$, and the
+  primitive $(H f)(x, y) := \int_0^x f(t, y)\,dt$ grows linearly as
+  $|x| \to \infty$ when $\int_0^{\pm\infty} f(t, y)\,dt \ne 0$, yet is
+  controlled in $L^p(e^{-x^2}\,dx)$ by a two-sided Muckenhoupt Hardy
+  inequality~\cite{Muckenhoupt1972,OpicKufner1990}.
+\item \emph{Tangential mixed-partial obstruction in $y$.} Consider a pure-$y$
+  truncated spline
+  $w(x, y) = \eta(y)\,\mathbf{1}_{(y_0, \infty)}(y)\,(y - y_0)^{k-1}/(k - 1)!$
+  lying in $W^{k-1,q}(\R^2, \omega)$: any classical primitive
+  $v(x, y) = x\,w(y) + c(y)$ acquires an $x$-linear singular term
+  $x\,\delta_{y_0}(y)$ in $\partial_y^k v$ that no function of $y$ alone can
+  cancel. Whenever $W^{k,p}(\R^2, \omega)$
+  embeds locally into $L^1$ on an open rectangle $Q \subset \R^2$
+  (Kufner--Opic condition $B_p$~\cite{KufnerOpic1984}), distributional symmetry
+  $\partial_x(\partial_y^k v) = \partial_y^k(\partial_x v)$ precludes
+  surjectivity. Conversely, when $\omega(x, y) = e^{-x^2}\sigma(y)$ has dense
+  zero-like spikes in $y$ violating $B_p$ on every nonempty open interval,
+  smooth $y$-cutoffs with $L^p(\sigma)$-vanishing derivatives of orders
+  $1, \ldots, k$ decouple the single top tangential component $(0, k)$ in the
+  completion while preserving $0 < \omega \le \gamma_2$ everywhere.
+\end{itemize}
+
+\subsection{Summary of main theorems}\label{subsec:main}
+
+Fix a surjection $n \mapsto r_n$ from $\N$ onto $\Q$. For $s > 0$, define
+$\Sigma_s : \R \to [0, \infty]$, $\sigma_s : \R \to (0, 1]$, and
+$\omega_s : \R^2 \to (0, 1]$ by
+\begin{align*}
+  \Sigma_s(y) &:= \sum_{n=0}^\infty \frac{2^{-(s+2)(n+1)}}{|y - r_n|^s},
+  \qquad
+  \sigma_s(y) := \begin{cases}
+    e^{-y^2} / (1 + \Sigma_s(y)) & \text{if } \Sigma_s(y) < \infty, \\
+    e^{-y^2} & \text{if } \Sigma_s(y) = \infty,
+  \end{cases} \\
+  \omega_s(x, y) &:= e^{-x^2}\,\sigma_s(y) \le e^{-(x^2+y^2)} = \gamma_2(x, y),
+\end{align*}
+interpreting $|y - r_n|^{-s} = +\infty$ at $y = r_n$ (so
+$\sigma_s(r_n) = e^{-r_n^2} > 0$, while $\Sigma_s(y) < \infty$ and
+$\sigma_s(y) \le 2^{(s+2)(n+1)}|y - r_n|^s$ for all $n \in \N$ simultaneously
+at Lebesgue-almost every $y \in \R$).
+
+\begin{theorem}[All-order affirmative resolution and exact $L^2$ right-inverse norm]\label{thm:main}
+For every integer $k \ge 1$ and every real exponent $1 \le p < \infty$, the
+weight $\omega_{k p}(x, y) = e^{-x^2}\sigma_{k p}(y)$ is Borel measurable,
+satisfies $0 < \omega_{k p}(x, y) \le e^{-(x^2+y^2)}$ for all $(x, y) \in \R^2$,
+and makes $(\omega_{k p}, k, p, p)$ admissible:
+\begin{enumerate}
+\item $(x, y) \mapsto x$, $e^x$, $y$, and $e^y$ belong to
+  $C^{k,p}(\R^2, \omega_{k p})$.
+\item The canonical operator
+  $T_{k,p,\omega_{k p}} : W^{k,p}(\R^2, \omega_{k p}) \to
+  W^{k-1,p}(\R^2, \omega_{k p})$ extends $\partial_x$, is surjective, has exact
+  operator norm $\|T_{k,p,\omega_{k p}}\| = 1$, and admits a bounded linear
+  right inverse $R$ with $T_{k,p,\omega_{k p}} \circ R = \id$ and
+  \[
+    \|R\| \le \Bigl( 1 + \bigl( p^{1/2}\,\tfrac{\sqrt{\pi}}{2} \bigr)^p \Bigr)^{1/p}.
+  \]
+\item When $p = 2$, for every integer $k \ge 1$, the exact minimum of $\|R\|$
+  over all bounded linear right inverses $R$ of $T_{k,2,\omega_{2 k}}$ is
+  attained and equals
+  \[
+    \min\bigl\{ \|R\| : R \in \mathcal{L}\bigl(W^{k-1,2}(\R^2, \omega_{2 k}),\,
+      W^{k,2}(\R^2, \omega_{2 k})\bigr),\
+      T_{k,2,\omega_{2 k}} \circ R = \id \bigr\} = \sqrt{\frac{3}{2}}.
+  \]
+\end{enumerate}
+In particular, every integer choice $k \ge 1$ and $p = q \ge 1$
+resolves~\cite{Ritwik2013} affirmatively.
+\end{theorem}
+
+\begin{theorem}[Impossibility under local $B_p$, for continuous weights, and for weak spaces]\label{thm:nogo}
+Let $k \ge 1$ be an integer.
+\begin{enumerate}
+\item Let $1 \le p, q < \infty$, and let $\omega : \R^2 \to [0, \infty)$ be
+  measurable and Lebesgue-almost everywhere strictly positive. Assume $\omega$
+  satisfies the local $B_p$ condition on some nonempty open rectangle
+  $Q = (x_1, x_2) \times (y_1, y_2)$: either $p = 1$ and $\omega(z) \ge c$ for
+  almost every $z \in Q$ for some $c > 0$, or $p > 1$ and
+  $\int_Q \omega(z)^{-1/(p-1)}\,dz < \infty$. Then $(\omega, k, p, q)$ is not
+  admissible.
+\item No continuous strictly positive weight $\omega : \R^2 \to (0, \infty)$,
+  and in particular not the planar Gaussian $\gamma_2(x, y) = e^{-(x^2+y^2)}$,
+  is admissible for any $k \ge 1$ and any real $1 \le p, q < \infty$.
+\item For every integrable weight $\omega : \R^2 \to [0, \infty)$ and all
+  exponents $1 \le p, q \le \infty$, let $W^{k,p}_{\wk}(\R^2, \omega)$ be the
+  space of $u \in L^1_{\loc}(\R^2)$ admitting distributional mixed partials
+  $\partial^\alpha u \in L^1_{\loc}(\R^2) \cap L^p(\R^2, \mu_\omega)$ for all
+  $|\alpha| \le k$. There exists $f \in W^{k-1,q}_{\wk}(\R^2, \omega)$ for
+  which no $u \in W^{k,p}_{\wk}(\R^2, \omega)$ satisfies $\partial_x u = f$
+  distributionally.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Kufner--Opic characterization and $q$-exponent trichotomy]\label{thm:iff}
+Let $\sigma : \R \to (0, \infty)$ be measurable and integrable, and set
+$\omega(x, y) = e^{-x^2}\sigma(y)$.
+\begin{enumerate}
+\item Assume $1 < p < \infty$ and
+  $\int_{\R} (1 + |y|^p + e^{p y})\,\sigma(y)\,dy < \infty$. Then
+  $(\omega, 1, p, p)$ is admissible if and only if
+  \[
+    \int_a^b \sigma(y)^{-1/(p-1)}\,dy = +\infty
+    \qquad \text{for all } -\infty < a < b < \infty.
+  \]
+\item For every integer $k \ge 1$ and all real $1 \le p, q < \infty$: if
+  $p < q$, no bounded linear operator
+  $T : W^{k,p}(\R^2, \omega) \to W^{k-1,q}(\R^2, \omega)$ extends $\partial_x$;
+  if $1 \le q < p$, there exists a unique bounded linear operator
+  $T : W^{k,p}(\R^2, \omega) \to W^{k-1,q}(\R^2, \omega)$ extending
+  $\partial_x$, and $T$ is not surjective.
+\item For every integer $k \ge 1$ and all real $1 \le p, q < \infty$,
+  $(\omega_{k p}, k, p, q)$ is admissible if and only if $q = p$.
+\end{enumerate}
+\end{theorem}
+
+For $\alpha > 0$ and $1 \le p < \infty$, put $w_\alpha(x) := e^{-|x|^\alpha}$,
+$(H f)(x) := \int_0^x f(t)\,dt$, and let $\mathcal{C}(\alpha, p)$ denote the
+set of constants $C \ge 0$ such that every measurable $f : \R \to \R$ with
+$\int_{\R} |f(x)|^p w_\alpha(x)\,dx < \infty$ satisfies
+$|H f|^p w_\alpha \in L^1(\R)$ and
+\[
+  \int_{\R} |(H f)(x)|^p\,e^{-|x|^\alpha}\,dx
+  \le C^p \int_{\R} |f(x)|^p\,e^{-|x|^\alpha}\,dx.
+\]
+
+\begin{theorem}[Sharp two-sided super-exponential Hardy inequalities]\label{thm:hardy}
+Let $\alpha > 0$ and $1 \le p < \infty$.
+\begin{enumerate}
+\item Both $|x|^p e^{-|x|^\alpha}$ and $e^{p x} e^{-|x|^\alpha}$ belong to
+  $L^1(\R)$ if and only if $\alpha > 1$.
+\item The set $\mathcal{C}(\alpha, p)$ is nonempty if and only if
+  $\alpha \ge 1$, and $p^{1/\alpha}\,\Gamma(1 + 1/\alpha) \in
+  \mathcal{C}(\alpha, p)$ whenever $\alpha \ge 1$.
+\item For every $\alpha \ge 1$, one has
+  $\min \mathcal{C}(\alpha, 1) = \Gamma(1 + 1/\alpha)$; in particular,
+  $\min \mathcal{C}(2, 1) = \sqrt{\pi}/2$ and $\min \mathcal{C}(1, 1) = 1$.
+\item For every $1 \le p < \infty$, $\min \mathcal{C}(1, p) = p$.
+\item For every measurable $f$ with $\int_0^\infty f(x)^2 e^{-x^2}\,dx < \infty$,
+  \[
+    \int_0^\infty (H f)(x)^2\,e^{-x^2}\,dx
+      + \frac{1}{2}\int_0^\infty
+        \Bigl( f(x) - \frac{(H f)(x)}{x} \Bigr)^2 e^{-x^2}\,dx
+    = \frac{1}{2}\int_0^\infty f(x)^2\,e^{-x^2}\,dx.
+  \]
+  Hence $\min \mathcal{C}(2, 2) = 1/\sqrt{2}$, and equality
+  $\int_{\R} (H f)^2 e^{-x^2} = \frac{1}{2}\int_{\R} f^2 e^{-x^2}$ holds if and
+  only if there exist $c_+, c_- \in \R$ with $f(x) = c_+$ for almost every
+  $x > 0$ and $f(x) = c_-$ for almost every $x < 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Regular anisotropic Gaussian Sobolev spaces]\label{thm:aniso}
+For integers $a, b \ge 0$ and real $1 \le p < \infty$, define
+$W^{(a,b),p}(\R^2, \gamma_2)$ as the completion of the smooth core
+$C^{(a,b),p}(\R^2, \gamma_2)$ with respect to the norm
+\[
+  \|v\|_{W^{(a,b),p}(\gamma_2)} := \biggl( \sum_{0 \le i \le a}
+    \sum_{0 \le j \le b}
+    \|\partial_y^j \partial_x^i v\|_{L^p(\mu_{\gamma_2})}^p \biggr)^{1/p}.
+\]
+\begin{enumerate}
+\item Every $u \in W^{(a,b),p}(\R^2, \gamma_2)$ has locally integrable
+  components satisfying $\partial_x^i \partial_y^j u_{(0,0)} = u_{(i,j)}$
+  distributionally for all $0 \le i \le a$ and $0 \le j \le b$.
+\item For every integer $m \ge 0$, the functions $(x, y) \mapsto x$, $e^x$,
+  $y$, and $e^y$ belong to $C^{(1,m),p}(\R^2, \gamma_2)$, and $\partial_x$
+  extends to a surjective operator
+  $T^{(m)}_p : W^{(1,m),p}(\R^2, \gamma_2) \to W^{(0,m),p}(\R^2, \gamma_2)$,
+  linear and bounded with $\|T^{(m)}_p\| = 1$. Every $C \in \mathcal{C}(2, p)$ yields a
+  bounded linear right inverse $S$ with $T^{(m)}_p \circ S = \id$,
+  $\|S\| \le (1 + C^p)^{1/p}$, and bounded projection $P = S \circ T^{(m)}_p$
+  satisfying $P^2 = P$ and $\ker P = \ker T^{(m)}_p$.
+\item When $p = 2$, for every integer $m \ge 0$, the exact minimum of $\|S\|$
+  over all bounded linear right inverses $S$ of $T^{(m)}_2$ equals
+  $\sqrt{3/2}$.
+\end{enumerate}
+\end{theorem}
+
+\section{Sharp Two-Sided Super-Exponential Hardy Inequalities}\label{sec:hardy}
+
+\subsection{Exponential integrability, Gamma moments, and Mills ratio}\label{subsec:mills}
+
+Let $\alpha > 0$, $1 \le p < \infty$, and $w_\alpha(x) = e^{-|x|^\alpha}$. On
+$[-1, 1]$ we have $w_\alpha \le 1$, while for $|x| \ge 1$ choosing $m \in \N$
+with $m \alpha \ge 2$ gives $e^{|x|^\alpha} \ge |x|^{m \alpha}/m! \ge x^2/m!$,
+so $w_\alpha \in L^1(\R)$ and likewise $|x|^p w_\alpha \in L^1(\R)$ for all
+$\alpha > 0$. For $e^{p x} w_\alpha$, if $\alpha > 1$ then $e^{p x} \le 1$ on
+$(-\infty, 0]$, while for $x \ge R := (2 p)^{1/(\alpha - 1)}$ one has
+$p x - x^\alpha \le -\frac{1}{2} x^\alpha$, giving integrability; conversely,
+if $0 < \alpha \le 1$ then $e^{p x - x^\alpha} \ge 1$ on $[1, \infty)$,
+proving Theorem~\ref{thm:hardy}(1).
+
+Substituting $x = s^{1/\alpha}$ on $(0, \infty)$ with Jacobian
+$\alpha^{-1} s^{1/\alpha - 1}$ and using $\Gamma(z + 1) = z\,\Gamma(z)$ at
+$z = 1/\alpha$ yields
+\[
+  \int_0^\infty e^{-x^\alpha}\,dx
+  = \frac{1}{\alpha}\int_0^\infty s^{1/\alpha - 1} e^{-s}\,ds
+  = \frac{1}{\alpha}\,\Gamma\Bigl(\frac{1}{\alpha}\Bigr)
+  = \Gamma\Bigl(1 + \frac{1}{\alpha}\Bigr).
+\]
+For $\alpha \ge 1$ and $t, u \ge 0$ with $s = t + u > 0$,
+$(t/s)^\alpha + (u/s)^\alpha \le t/s + u/s = 1$ gives
+$(t + u)^\alpha \ge t^\alpha + u^\alpha$, and substituting $x = t + u$ yields
+the sharp Mills-ratio inequality
+\[
+  \int_t^\infty e^{-x^\alpha}\,dx
+  = \int_0^\infty e^{-(t+u)^\alpha}\,du
+  \le e^{-t^\alpha}\int_0^\infty e^{-u^\alpha}\,du
+  = \Gamma\Bigl(1 + \frac{1}{\alpha}\Bigr)\,e^{-t^\alpha}
+  \qquad (t \ge 0).
+\]
+
+\subsection{\texorpdfstring{Exact $L^1$ optimal constant $\Gamma(1 + 1/\alpha)$}{Exact L1 optimal constant Gamma(1 + 1/alpha)}}\label{subsec:l1}
+
+Since $(H f)(-x) = -(H \tilde{f})(x)$ for $\tilde{f}(t) = f(-t)$ and
+$w_\alpha(-x) = w_\alpha(x)$, every two-sided estimate splits over
+$(0, \infty)$ and $(-\infty, 0)$. For $p = 1$, $\alpha \ge 1$, and
+$f \in L^1(\R, w_\alpha\,dx)$, Tonelli's theorem and the Mills-ratio bound give
+\[
+  \int_0^\infty |(H f)(x)|\,e^{-x^\alpha}\,dx
+  \le \int_0^\infty |f(t)| \Bigl( \int_t^\infty e^{-x^\alpha}\,dx \Bigr)\,dt
+  \le \Gamma\Bigl(1 + \frac{1}{\alpha}\Bigr)
+    \int_0^\infty |f(t)|\,e^{-t^\alpha}\,dt.
+\]
+Adding the bound for $\tilde{f}$ yields
+$\Gamma(1 + 1/\alpha) \in \mathcal{C}(\alpha, 1)$. Conversely, for
+$f_\varepsilon := \varepsilon^{-1}\mathbf{1}_{(0, \varepsilon)}$ ($\varepsilon > 0$),
+$\int_{\R} |f_\varepsilon| w_\alpha \le 1$ while $(H f_\varepsilon)(x) = 1$ for
+$x \ge \varepsilon$, so every $C \in \mathcal{C}(\alpha, 1)$ satisfies
+$\int_\varepsilon^\infty e^{-x^\alpha}\,dx \le C$; sending $\varepsilon \to 0^+$
+proves Theorem~\ref{thm:hardy}(3), with $\Gamma(3/2) = \sqrt{\pi}/2$ at
+$\alpha = 2$ and $\Gamma(2) = 1$ at $\alpha = 1$.
+
+\subsection{\texorpdfstring{Exact $L^2$ Gaussian defect identity, constant $1/\sqrt{2}$, and extremizers}{Exact L2 Gaussian defect identity, constant 1/sqrt(2), and extremizers}}\label{subsec:l2}
+
+Let $f$ be measurable with $\int_0^\infty f(x)^2 e^{-x^2}\,dx < \infty$, and
+put $u(x) := (H f)(x)$ for $x \ge 0$. On each $[0, b]$ ($0 < a < b < \infty$),
+$f \in L^2((0, b)) \subset L^1((0, b))$, so $u$ is absolutely continuous with
+$u' = f$ almost everywhere. Integrating $u(x)^2 \cdot (e^{-x^2}/x)$ by parts on
+$[a, b]$ and using
+$2 u f/x - u^2/x^2 - 2 u^2 = f^2 - (f - u/x)^2 - 2 u^2$ gives
+\[
+  \int_a^b u(x)^2\,e^{-x^2}\,dx
+    + \frac{1}{2}\int_a^b \Bigl( f(x) - \frac{u(x)}{x} \Bigr)^2 e^{-x^2}\,dx
+  = \frac{1}{2}\int_a^b f(x)^2\,e^{-x^2}\,dx
+    + \frac{u(a)^2}{2 a}\,e^{-a^2} - \frac{u(b)^2}{2 b}\,e^{-b^2}.
+\]
+As $a \to 0^+$, Cauchy--Schwarz gives
+$0 \le (u(a)^2/(2 a)) e^{-a^2} \le \frac{1}{2}\int_0^a f(t)^2 e^{-t^2}\,dt \to 0$.
+Dropping $-(u(b)^2/(2 b)) e^{-b^2} \le 0$ and applying monotone convergence
+along $a_n = (n + 1)^{-1}$, $b_n = n + 2$ yields integrability of
+$u^2 e^{-x^2}$ and $(f - u/x)^2 e^{-x^2}$ on $(0, \infty)$; choosing
+$b_m \in (m, m + 1)$ with
+$(u(b_m)^2/(2 b_m)) e^{-b_m^2} \le \int_m^{m+1} u(x)^2 e^{-x^2}\,dx \to 0$
+gives the half-line defect identity of Theorem~\ref{thm:hardy}(5).
+
+Adding the defect identities for $f$ and $\tilde{f}$ shows
+$1/\sqrt{2} \in \mathcal{C}(2, 2)$, and testing $f \equiv 1$ (where
+$(H 1)(x) = x$ and $\int_{\R} x^2 e^{-x^2}\,dx = \frac{1}{2}\int_{\R} e^{-x^2}\,dx$)
+proves $\min \mathcal{C}(2, 2) = 1/\sqrt{2}$. Equality holds if and only if
+both defect integrals vanish; for $g \in L^2((0, \infty), e^{-x^2}\,dx)$,
+having $g(x) = (H g)(x)/x$ almost everywhere implies
+$((H g)(b)/b) - ((H g)(a)/a) = \int_a^b (g(x)/x - (H g)(x)/x^2)\,dx = 0$ for
+all $0 < a \le b$, so $g(x) = (H g)(1)$ almost everywhere on $(0, \infty)$, and
+applying this to $f|_{(0, \infty)}$ and $\tilde{f}|_{(0, \infty)}$ classifies
+all extremizers.
+
+\subsection{\texorpdfstring{General $L^p$ Young--Gamma bound, Laplace constant $p$, and threshold $\alpha \ge 1$}{General Lp Young-Gamma bound, Laplace constant p, and threshold alpha >= 1}}\label{subsec:lp}
+
+Let $\alpha \ge 1$ and $1 < p < \infty$, set $q = p/(p - 1)$ (so
+$p q = p + q$), and put
+$I := \int_0^\infty e^{-u^\alpha/p}\,du = p^{1/\alpha}\,\Gamma(1 + 1/\alpha)$.
+Applying H\"older's inequality to
+$|(H f)(x)| \le \int_0^x (|f(x - u)| e^{u^\alpha/(p q)}) e^{-u^\alpha/(p q)}\,du$
+gives $|(H f)(x)|^p \le I^{p/q} \int_0^x |f(x - u)|^p e^{(1 - 1/p) u^\alpha}\,du$.
+Since $x^\alpha \ge (x - u)^\alpha + u^\alpha$ on $(0, x)$, we have
+$-x^\alpha + (1 - 1/p) u^\alpha \le -(x - u)^\alpha - u^\alpha/p$, so Tonelli's
+theorem with $t = x - u$ gives
+\[
+  \int_0^\infty |(H f)(x)|^p\,e^{-x^\alpha}\,dx
+  \le I^{p/q + 1} \int_0^\infty |f(t)|^p\,e^{-t^\alpha}\,dt
+  = \bigl(p^{1/\alpha}\,\Gamma(1 + 1/\alpha)\bigr)^p
+    \int_0^\infty |f(t)|^p\,e^{-t^\alpha}\,dt,
+\]
+and adding $\tilde{f}$ gives $p^{1/\alpha}\,\Gamma(1 + 1/\alpha) \in
+\mathcal{C}(\alpha, p)$.
+
+At $\alpha = 1$, $p \in \mathcal{C}(1, p)$. If $K \in \mathcal{C}(1, p)$
+satisfied $K < p$, setting $\delta := (p - K)/(4 p) \in (0, 1/3)$ and testing
+$f_\gamma(x) := \mathbf{1}_{(0, \infty)}(x)\,e^{\gamma x}$ with
+$\gamma := (1 - \eta^2)/p$ ($0 < \eta < \delta$) gives
+$\int_{\R} |f_\gamma|^p e^{-|x|} = \eta^{-2}$, while on
+$x > M_\eta := (-\log \eta)/\gamma$ one has
+$(H f_\gamma)(x) \ge p(1 - \eta) e^{\gamma x}$, whence
+$K^p \ge p^p (1 - \eta)^p e^{-\eta^2 M_\eta}$. As
+$\eta^2 M_\eta / p = \eta^2 (-\log \eta)/(1 - \eta^2) \le 2 \eta$ for small
+$\eta$, choosing $\eta = \delta/2$ gives
+$K \ge p(1 - \eta)(1 - 2 \eta) > p(1 - 3 \delta) \ge K$, proving
+Theorem~\ref{thm:hardy}(4).
+
+For $0 < \alpha < 1$, $1 \le p < \infty$, and $R \ge 1$, set
+$f_R := \mathbf{1}_{(R, R+1)}$ and $L := R^{1 - \alpha} \ge 1$. Concavity of
+$s \mapsto s^\alpha$ gives
+$x^\alpha - R^\alpha \le \alpha R^{\alpha - 1}(1 + L) \le 2 \alpha$ on
+$[R + 1, R + 1 + L]$, where $H f_R = 1$, so
+$\int_{\R} |f_R|^p w_\alpha \le e^{-R^\alpha}$ while
+$\int_{\R} |H f_R|^p w_\alpha \ge R^{1 - \alpha} e^{-2 \alpha} e^{-R^\alpha}$;
+letting $R \to \infty$ shows $\mathcal{C}(\alpha, p) = \emptyset$, completing
+Theorem~\ref{thm:hardy}(2). Table~\ref{tab:hardy} lists representative
+constants $C \in \mathcal{C}(\alpha, p)$ and right-inverse norm factors
+$(1 + C^p)^{1/p}$ to ten decimal places.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact and Young--Gamma constants $C \in \mathcal{C}(\alpha, p)$ and right-inverse factors $(1 + C^p)^{1/p}$.}\label{tab:hardy}
+\begin{tabular}{@{}lllrr@{}}
+\toprule
+$(\alpha, p)$ & Status & Closed form of $C$ & Numerical $C$ & $(1 + C^p)^{1/p}$ \\
+\midrule
+$(1, 1)$ & Exact minimum & $1$ & $1.0000000000$ & $2.0000000000$ \\
+$(1, 2)$ & Exact minimum & $2$ & $2.0000000000$ & $2.2360679775$ \\
+$(1, 3)$ & Exact minimum & $3$ & $3.0000000000$ & $3.0365889719$ \\
+$(3/2, 1)$ & Exact minimum & $\Gamma(5/3)$ & $0.9027452930$ & $1.9027452930$ \\
+$(2, 1)$ & Exact minimum & $\sqrt{\pi}/2$ & $0.8862269255$ & $1.8862269255$ \\
+$(2, 2)$ & Exact minimum & $1/\sqrt{2}$ & $0.7071067812$ & $1.2247448714$ \\
+$(2, 2)$ & Young--Gamma bound & $\sqrt{\pi/2}$ & $1.2533141373$ & $1.6033703025$ \\
+$(2, 3)$ & Young--Gamma bound & $3^{1/2}\sqrt{\pi}/2$ & $1.5349900619$ & $1.6651178875$ \\
+$(2, 4)$ & Young--Gamma bound & $\sqrt{\pi}$ & $1.7724538509$ & $1.8157390532$ \\
+$(4, 1)$ & Exact minimum & $\Gamma(5/4)$ & $0.9064024771$ & $1.9064024771$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{All-Order Affirmative Construction and Exact \texorpdfstring{$L^2$}{L2} Right-Inverse Norm}\label{sec:affirm}
+
+\subsection{The dense rational spike weight and vanishing-derivative cutoffs}\label{subsec:spike}
+
+For every $s > 0$, the functions $\Sigma_s$, $\sigma_s$, and
+$\omega_s(x, y) = e^{-x^2}\sigma_s(y)$ are Borel measurable and satisfy
+$0 < \sigma_s(y) \le e^{-y^2}$ and $0 < \omega_s(x, y) \le e^{-(x^2+y^2)}$
+everywhere, whence $\sigma_s \in L^1(\R)$ and $\omega_s \in L^1(\R^2)$.
+
+\begin{lemma}[Almost-everywhere spike decay and local divergence]\label{lem:spike}
+For every $s > 0$, one has $\Sigma_s(y) < \infty$ for Lebesgue-almost every
+$y \in \R$, and hence for almost every $y \in \R$ simultaneously
+\[
+  \sigma_s(y) \le 2^{(s+2)(n+1)}\,|y - r_n|^s
+  \qquad \text{for all } n \in \N.
+\]
+Consequently, whenever $1 < p < \infty$ and $s \ge p - 1$, every nonempty open
+interval $(a, b) \subset \R$ satisfies
+$\int_a^b \sigma_s(y)^{-1/(p-1)}\,dy = +\infty$.
+\end{lemma}
+
+\begin{proof}
+The intervals $A_n := (r_n - 2^{-(n+1)}, r_n + 2^{-(n+1)})$ satisfy
+$\sum_{n=0}^\infty |A_n| = 2 < \infty$, so by monotone convergence almost every
+$y \in \R \setminus \Q$ satisfies $|y - r_n| \ge 2^{-(n+1)}$ for all $n \ge N(y)$,
+giving tail terms $2^{-(s+2)(n+1)} |y - r_n|^{-s} \le 4^{-(n+1)}$ and finite
+initial terms, hence $\Sigma_s(y) < \infty$ and
+$\sigma_s(y) \le (1 + \Sigma_s(y))^{-1} \le 2^{(s+2)(n+1)} |y - r_n|^s$. For
+$a < b$, $p > 1$, and $s \ge p - 1$, pick $r_n \in (a, b)$ and set
+$\delta := \min(b - r_n, 1) > 0$, $c := 2^{-(s+2)(n+1)/(p-1)} > 0$; on
+$(r_n + \varepsilon, r_n + \delta)$ ($0 < \varepsilon < \delta$),
+$\sigma_s(y)^{-1/(p-1)} \ge c (y - r_n)^{-1}$ almost everywhere, so
+$\int_a^b \sigma_s^{-1/(p-1)} \ge c \log(\delta/\varepsilon) \to +\infty$ as
+$\varepsilon \to 0^+$.
+\end{proof}
+
+Say that $\sigma : \R \to (0, \infty)$ has the \emph{order-$k$
+vanishing-derivative cutoff property} for $p$ if for every $a < b$, every
+$0 < \eta < (b - a)/2$, and every $\varepsilon > 0$, there exists
+$\chi \in C^\infty(\R)$ supported in $(a, b)$ with $0 \le \chi \le 1$,
+$\chi = 1$ on $[a + \eta, b - \eta]$, and
+$\int_{\R} |\chi^{(r)}(y)|^p\,\sigma(y)\,dy < \varepsilon$ for all
+$1 \le r \le k$.
+
+\begin{lemma}[All-order spike cutoffs]\label{lem:cutoff}
+For every integer $k \ge 1$ and every real $1 \le p < \infty$, the weight
+$\sigma_{k p}$ satisfies the order-$k$ vanishing-derivative cutoff property for
+$p$.
+\end{lemma}
+
+\begin{proof}
+Fix $\theta \in C^\infty(\R)$ with $\theta = 0$ on $(-\infty, 0]$, $\theta = 1$
+on $[1, \infty)$, $0 \le \theta \le 1$, and
+$M_r := \sup_{\R} |\theta^{(r)}| < \infty$ for all $r \ge 0$. Given
+$0 < \eta < (b - a)/2$ and $\varepsilon > 0$, pick $r_{n_1} \in (a, a + \eta/2)$
+and $r_{n_2} \in (b - \eta, b - \eta/2)$. For $0 < \tau < \min(\eta/4, 1/2)$,
+the intervals $I_i(\tau) := [r_{n_i} + \tau, r_{n_i} + 2 \tau]$ ($i = 1, 2$)
+are disjoint in $(a, a + \eta)$ and $(b - \eta, b)$, and
+\[
+  \chi_\tau(y) := \theta\Bigl( \frac{y - (r_{n_1} + \tau)}{\tau} \Bigr)
+    \Bigl( 1 - \theta\Bigl( \frac{y - (r_{n_2} + \tau)}{\tau} \Bigr) \Bigr)
+\]
+satisfies $0 \le \chi_\tau \le 1$, $\chi_\tau = 0$ outside $(a, b)$, and
+$\chi_\tau = 1$ on $[a + \eta, b - \eta]$. For $1 \le r \le k$,
+$\chi_\tau^{(r)}$ is supported in $I_1(\tau) \cup I_2(\tau)$ with
+$|\chi_\tau^{(r)}| \le M_r \tau^{-r}$, and on $I_i(\tau)$
+Lemma~\ref{lem:spike} at $s = k p$ gives
+$|\chi_\tau^{(r)}(y)|^p \sigma_{k p}(y) \le C_{i,r} \tau^{(k - r) p}$ almost
+everywhere with $C_{i,r} := M_r^p 2^{(k p + 2)(n_i + 1) + k p}$. Integrating
+yields $\int_{\R} |\chi_\tau^{(r)}|^p \sigma_{k p} \le (C_{1,r} + C_{2,r}) \tau
+< \varepsilon$ for $\tau$ sufficiently small.
+\end{proof}
+
+\subsection{General Taylor--spike right-inverse construction}\label{subsec:taylor}
+
+For measurable integrable $\sigma : \R \to (0, \infty)$,
+$\omega(x, y) = e^{-x^2}\sigma(y)$, $1 \le p < \infty$, and
+$C \in \mathcal{C}(2, p)$, the planar primitive
+$(S_0 f)(x, y) := \int_0^x f(t, y)\,dt$ induces by Tonelli's theorem a bounded
+operator $\mathcal{S} : L^p(\R^2, \mu_\omega) \to L^p(\R^2, \mu_\omega)$ with
+$\|\mathcal{S}\| \le C$.
+
+\begin{theorem}[All-order right inverse on degenerate product weights]\label{thm:rinv}
+Let $k \ge 1$, $1 \le p < \infty$, $C \in \mathcal{C}(2, p)$, and let
+$\sigma : \R \to (0, \infty)$ be measurable, integrable, and satisfy the
+order-$k$ vanishing-derivative cutoff property for $p$. On
+$\omega(x, y) = e^{-x^2}\sigma(y)$, the operator
+$T_{k,p,\omega} : W^{k,p}(\R^2, \omega) \to W^{k-1,p}(\R^2, \omega)$ satisfies
+$\|T_{k,p,\omega}\| = 1$ and admits a bounded linear right inverse $R$ with
+$T_{k,p,\omega} \circ R = \id$ and $\|R\| \le (1 + C^p)^{1/p}$.
+\end{theorem}
+
+\begin{proof}
+Define $\widetilde{R} : J_{k-1,p}(\omega) \to J_{k,p}(\omega)$ for $a + b \le k$
+by $(\widetilde{R} U)_{(a, b)} := U_{(a-1, b)}$ when $a \ge 1$,
+$\mathcal{S}(U_{(0, b)})$ when $a = 0$ and $0 \le b \le k - 1$, and $0$ when
+$(a, b) = (0, k)$. Then
+$\|\widetilde{R} U\|_{J_{k,p}(\omega)}^p \le (C^p + 1)
+\|U\|_{J_{k-1,p}(\omega)}^p$ and $A_{k,p} \circ \widetilde{R} = \id$.
+
+Smooth box truncation and product mollification show that $C_c^\infty(\R^2)$ is
+dense in the image $\iota_{k-1,p}(C^{k-1,p}(\R^2, \omega))$, as
+$\mu_\omega(\R^2) < \infty$. Fix $f \in C_c^\infty((-B, B)^2)$ with $B \ge 1$,
+put $G(x, y) := \int_0^x f(t, y)\,dt \in C^\infty(\R^2)$, and define
+$D_{(a, b)} := \partial_y^b \partial_x^a G$: it vanishes outside
+$|y| < B$, obeys $|D_{(a, b)}| \le M$ for some $M \ge 1$ and all
+$0 \le a, b \le k$, and matches $(\widetilde{R}(\iota_{k-1,p} f))_{(a, b)}$ for
+every $(a, b) \ne (0, k)$. Partition $[-B, B]$ into $m$ intervals $[t_j, t_{j+1}]$ of
+step $h = 2 B / m \le 1$, choose $0 < \eta < h/4$ so that the collar union
+\[
+  E_\eta := \bigcup_{j=0}^{m-1}
+    \bigl((t_j, t_j + \eta) \cup (t_{j+1} - \eta, t_{j+1})\bigr)
+\]
+has small $\sigma$-measure, pick $\chi_j \in C_c^\infty((t_j, t_{j+1}))$
+with $0 \le \chi_j \le 1$, $\chi_j = 1$ on $[t_j + \eta, t_{j+1} - \eta]$, and
+$\int_{\R} |\chi_j^{(s)}|^p \sigma < \delta_{\mathrm{cut}}$ ($1 \le s \le k$),
+and define
+\[
+  H(x, y) := \sum_{j=0}^{m-1} \Bigl( \sum_{l=0}^{k-1}
+    D_{(0, l)}(x, t_j)\,\frac{(y - t_j)^l}{l!} \Bigr) \chi_j(y)
+  \in C^{k,p}(\R^2, \omega).
+\]
+By Leibniz's rule in $y$, for every $a + b \le k$,
+$\partial_y^b \partial_x^a H - (\widetilde{R}(\iota_{k-1,p} f))_{(a, b)}
+= \mathcal{E}_1 + \mathcal{E}_2$, where $\mathcal{E}_1$ drops all derivatives
+on $\chi_j$ and $\mathcal{E}_2$ collects terms with $1 \le s \le b$ derivatives
+on $\chi_j$. Then $\mathcal{E}_1 = 0$ for $y \notin (-B, B)$; on each plateau
+$[t_{j_0} + \eta, t_{j_0+1} - \eta]$, $\mathcal{E}_1 = 0$ identically when
+$(a, b) = (0, k)$ and $|\mathcal{E}_1| \le M h^{k-b} \le M h$ by Taylor's
+theorem when $b \le k - 1$; on $E_\eta$, $|\mathcal{E}_1| \le (k + 1) M$; and
+$\int_{\R^2} |\mathcal{E}_2|^p \omega$ is $O_{m,k,p,M}(\delta_{\mathrm{cut}})$.
+Choosing $m$ large, then $\eta$ small, then $\delta_{\mathrm{cut}}$ small makes
+$\|\iota_{k,p} H - \widetilde{R}(\iota_{k-1,p} f)\|_{J_{k,p}(\omega)}$
+arbitrarily small, so $\widetilde{R}$ restricts to a right inverse $R$ with
+$\|R\| \le (1 + C^p)^{1/p}$. Finally, testing $v_n(x, y) := e^{n x}$ gives
+$\|T_{k,p,\omega}(\iota_{k,p} v_n)\|^p / \|\iota_{k,p} v_n\|^p =
+(\sum_{a=1}^k n^{a p}) / (1 + \sum_{a=1}^k n^{a p}) \to 1$, so
+$\|T_{k,p,\omega}\| = 1$.
+\end{proof}
+
+\subsection{\texorpdfstring{Proof of Theorem~\ref{thm:main} and Gaussian Stein lower bound}{Proof of Theorem 1.1 and Gaussian Stein lower bound}}\label{subsec:main-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Since $0 < \sigma_{k p}(y) \le e^{-y^2}$, Theorem~\ref{thm:hardy}(1) at
+$\alpha = 2$ gives $x, e^x, y, e^y \in C^{k,p}(\R^2, \omega_{k p})$, and
+combining Theorem~\ref{thm:rinv}, Lemma~\ref{lem:cutoff}, and
+$p^{1/2}\sqrt{\pi}/2 \in \mathcal{C}(2, p)$ (Theorem~\ref{thm:hardy}(2)) yields
+parts~(1) and~(2).
+
+For part~(3), $1/\sqrt{2} \in \mathcal{C}(2, 2)$ (Theorem~\ref{thm:hardy}(5))
+gives a right inverse $R_0$ with $\|R_0\| \le (1 + 1/2)^{1/2} = \sqrt{3/2}$.
+Conversely, for any $v \in C^1(\R^2)$ with
+$v, \partial_x v \in L^2(\R^2, \mu_\omega)$ ($\omega(x, y) = e^{-x^2}\sigma(y)$),
+slicewise cutoff integration by parts gives
+$\int_{\R} g'(x) e^{-x^2}\,dx = \int_{\R} 2 x g(x) e^{-x^2}\,dx$ (and
+$\int_{\R} x^2 e^{-x^2}\,dx = \frac{1}{2}\int_{\R} e^{-x^2}\,dx$ at $g(x) = x$),
+so $2 x v \le x^2 + v^2$ and Cauchy--Schwarz on
+$\int_{\R^2} (1 - \partial_x v)\,\omega$ yield the Stein bound
+\[
+  \frac{1}{2}\int_{\R^2} \omega
+  \le \int_{\R^2} v^2\,\omega
+    + \biggl( \int_{\R^2} (\partial_x v - 1)^2\,\omega \biggr)^{1/2}
+      \biggl( \int_{\R^2} \omega \biggr)^{1/2}.
+\]
+Given any right inverse $R$ of $T_{k,2,\omega_{2 k}}$, set
+$w := \iota_{k-1,2}(1)$ ($\|w\|^2 = \int_{\R^2} \omega_{2 k} > 0$) and pick
+$v_n \in C^{k,2}(\R^2, \omega_{2 k})$ with $\iota_{k,2} v_n \to R w$. Retaining
+the $(0, 0)$ and $(1, 0)$ components gives $\partial_x v_n \to 1$ in
+$L^2(\mu_{\omega_{2 k}})$, $\liminf_{n \to \infty} \int_{\R^2} v_n^2 \omega_{2 k}
+\ge \frac{1}{2}\int_{\R^2} \omega_{2 k}$, and
+$\|R\|^2 \|w\|^2 \ge \|R w\|^2 \ge \frac{3}{2}\|w\|^2$, so
+$\|R\| \ge \sqrt{3/2}$ and $\|R_0\| = \sqrt{3/2}$.
+\end{proof}
+
+\section{General Impossibility Under Local \texorpdfstring{$B_p$}{Bp} and for Weak Spaces}\label{sec:nogo}
+
+\begin{lemma}[Local $L^1$ embedding on a $B_p$ rectangle]\label{lem:bp}
+If $1 \le p < \infty$ and a measurable, almost everywhere strictly positive
+weight $\omega : \R^2 \to [0, \infty)$ satisfies the local $B_p$ condition on
+$Q = (x_1, x_2) \times (y_1, y_2)$, there exists $C_Q \ge 0$ such that every
+$F \in L^p(\R^2, \mu_\omega)$ lies in $L^1(Q)$ with
+$\int_Q |F(z)|\,dz \le C_Q\,\|F\|_{L^p(\mu_\omega)}$.
+\end{lemma}
+
+\begin{proof}
+For $p = 1$ with $\omega \ge c > 0$ almost everywhere on $Q$, take
+$C_Q = c^{-1}$; for $p > 1$, apply H\"older's inequality to
+$|F| = (|F|\,\omega^{1/p})\,\omega^{-1/p}$ with
+$C_Q = (\int_Q \omega^{-1/(p-1)})^{1 - 1/p}$.
+\end{proof}
+
+\begin{lemma}[Distributional tangential-jump contradiction]\label{lem:jump}
+Let $k \ge 1$, $x_1 < x_2$, $y_1 < y_0 < y_2$, and $r > 0$ with
+$[y_0 - 2 r, y_0 + 2 r] \subset (y_1, y_2)$, and put
+$Q = (x_1, x_2) \times (y_1, y_2)$. There do not exist $g, w \in L^1(Q)$ such
+that $\int_Q g(x, y)\,\psi_1'(x)\psi_2(y)\,dx\,dy =
+(-1)^{k+1}\int_Q w(x, y)\,\psi_1(x)\psi_2^{(k)}(y)\,dx\,dy$ for all
+$\psi_1 \in C_c^\infty((x_1, x_2))$ and $\psi_2 \in C_c^\infty((y_1, y_2))$,
+while $w(x, y) = \mathbf{1}_{(y_0, \infty)}(y)\,(y - y_0)^{k-1}/(k - 1)!$ for
+almost every $(x, y) \in (x_1, x_2) \times (y_0 - r, y_0 + r)$.
+\end{lemma}
+
+\begin{proof}
+Fix $\psi_1 \in C_c^\infty((x_1, x_2))$ with
+$I_1 := \int_{x_1}^{x_2} \psi_1 > 0$, set $\delta_n := r / (2(n + 1))$
+($n \ge 1$), and pick $\eta_n \in C_c^\infty((y_0 - 2 \delta_n, y_0 + 2 \delta_n))$
+with $0 \le \eta_n \le 1$ and $\eta_n(y_0) = 1$. Then $(k - 1)$-fold
+integration by parts on $(y_0, y_0 + 2 \delta_n)$ yields
+\[
+  \int_Q w(x, y)\,\psi_1(x)\eta_n^{(k)}(y)\,dx\,dy
+  = I_1\,(-1)^{k-1}\int_{y_0}^{y_0 + 2 \delta_n} \eta_n'(y)\,dy
+  = (-1)^k I_1,
+\]
+so $\int_Q g(x, y)\,\psi_1'(x)\eta_n(y)\,dx\,dy = -I_1$ for all $n \ge 1$,
+whereas $\eta_n \to \mathbf{1}_{\{y_0\}}$ pointwise and dominated convergence
+force $\int_Q g\,\psi_1'\eta_n \to 0$, contradicting $I_1 > 0$.
+\end{proof}
+
+\begin{lemma}[Truncated tangential spline in $W^{d,q}(\R^2, \omega)$]\label{lem:spline}
+For integrable $\omega : \R^2 \to [0, \infty)$, $d \ge 0$, $1 \le q < \infty$,
+$y_0 \in \R$, and $r > 0$, there exists $w \in W^{d,q}(\R^2, \omega)$ with
+$w_{(0,0)}(x, y) = \mathbf{1}_{(y_0, \infty)}(y)\,(y - y_0)^d/d!$ for
+$\mu_\omega$-almost every $(x, y)$ with $y \in (y_0 - r, y_0 + r)$.
+\end{lemma}
+
+\begin{proof}
+With $\theta$ as in Lemma~\ref{lem:cutoff} and
+$\eta \in C_c^\infty((y_0 - 4 r, y_0 + 4 r))$ equal to $1$ on
+$[y_0 - 2 r, y_0 + 2 r]$, set $H_{0,n}(y) := \theta((n + 1)(y - y_0))$ and
+$H_{m+1,n}(y) := \int_{y_0}^y H_{m,n}(s)\,ds$, so
+$H_{m,n}(y) \to f_m(y) := \mathbf{1}_{(y_0, \infty)}(y)\,(y - y_0)^m/m!$
+pointwise (including $y = y_0$) with uniform bounds on $[y_0 - 4 r, y_0 + 4 r]$.
+By Leibniz's rule and dominated convergence against the finite measure
+$\mu_\omega$, the jets $\iota_{d,q}(\eta(y) H_{d,n}(y))$ converge in
+$J_{d,q}(\omega)$ to the desired $w \in W^{d,q}(\R^2, \omega)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nogo}]
+In~(1), membership of $1 = \partial_x x$ gives $\omega \in L^1(\R^2)$. With
+$y_0 = (y_1 + y_2)/2$ and $r = (y_2 - y_1)/8$, let
+$w \in W^{k-1,q}(\R^2, \omega)$ be given by Lemma~\ref{lem:spline} ($d = k - 1$),
+pick $u \in W^{k,p}(\R^2, \omega)$ with $T u = w$, and pick
+$\iota_{k,p} v_n \to u$. Then $\partial_x v_n$ converges to $u_{(1,0)}$ in
+$L^p(\mu_\omega)$ and to $w_{(0,0)}$ in $L^q(\mu_\omega)$, hence both agree
+almost everywhere; Lemma~\ref{lem:bp} puts $u_{(0,0)}, u_{(1,0)}, u_{(0,k)}$ in
+$L^1(Q)$ and transfers integration by parts from $v_n$, contradicting
+Lemma~\ref{lem:jump}. In~(2), a continuous positive $\omega$ has a positive
+minimum on $[0, 1]^2$, hence satisfies $B_p$ on $(0, 1)^2$. In~(3), bounded
+dominated convergence of $\beta(y) H_{k-1,n}(y)$ ($\beta \in C_c^\infty((-2, 2))$
+equal to $1$ on $[-1, 1]$, $y_0 = 0$) places
+$f(x, y) := \beta(y)\,\mathbf{1}_{(0, \infty)}(y)\,y^{k-1}/(k - 1)!$ in
+$W^{k-1,q}_{\wk}(\R^2, \omega)$, and any weak solution
+$u \in W^{k,p}_{\wk}(\R^2, \omega)$ to $\partial_x u = f$ contradicts
+Lemma~\ref{lem:jump} on $(0, 1) \times (-1, 1)$ with $g = \partial_y^k u$.
+\end{proof}
+
+\section{Exact Kufner--Opic Product-Weight Criterion and Exponent Trichotomy}\label{sec:iff}
+
+\begin{lemma}[Constructive first-order Kufner--Opic cutoffs]\label{lem:ko}
+If $1 < p < \infty$ and $\sigma : \R \to (0, \infty)$ is measurable and
+integrable with $\int_a^b \sigma(y)^{-1/(p-1)}\,dy = +\infty$ for all $a < b$,
+then $\sigma$ satisfies the order-$1$ vanishing-derivative cutoff property for
+$p$.
+\end{lemma}
+
+\begin{proof}
+Given $u < v$ and $\delta > 0$, set $\eta = (v - u)/4$, $a' = u + \eta$, and
+$b' = v - \eta$. By monotone convergence of
+$g_M := \mathbf{1}_{(a', b')} \min(M + 1, \sigma^{-1/(p-1)})$, choose $M \in \N$
+with $J := \int_{\R} g_M > (6 \cdot 2^p / \delta)^{1/(p-1)} + 1$, and put
+$w := g_M / J$, so $0 \le w \le K := (M + 1)/J$, $\int_{\R} w = 1$, and
+$\int_{\R} w^p \sigma \le J^{-(p-1)} < \delta / (6 \cdot 2^p)$ (using
+$g_M^p \sigma \le g_M$). Approximating $w$ in
+$L^p(\R, dx|_{(u, v)} + \sigma\,dt)$ by a continuous $f_0$ and clamping via
+$f_1 := \kappa \max(0, \min(K, f_0))$ (with
+$\kappa \in C_c^\infty((u + \eta/2, v - \eta/2))$, $0 \le \kappa \le 1$,
+$\kappa = 1$ on $(a', b')$) gives $\int_{\R} f_1^p \sigma < \delta/3$ and
+$\int_u^v f_1 > 5/6$. Mollifying $f_1$ at small scale $0 < r < \eta/4$ produces
+$f_2 \in C_c^\infty((u + \eta/4, v - \eta/4))$ with $Z := \int_u^v f_2 > 2/3$
+and $\int_{\R} f_2^p \sigma < \delta/2$, so $\psi(y) := Z^{-1}\int_u^y f_2$
+satisfies $\int_{\R} |\psi'|^p \sigma < (3/2)^p (\delta/2)$. Applying this on
+$(a, a + \eta)$ and $(b - \eta, b)$ with $\delta = (\varepsilon/2)(2/3)^p$ and
+setting $\chi := \psi_1(1 - \psi_2)$ gives
+$\int_{\R} |\chi'|^p \sigma < \varepsilon/2 < \varepsilon$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:iff}]
+In~(1), necessity follows from Theorem~\ref{thm:nogo}(1) on
+$Q = (0, 1) \times (a, b)$ (where
+$\int_Q \omega^{-1/(p-1)} \le e^{1/(p-1)}\int_a^b \sigma^{-1/(p-1)}$), and
+sufficiency combines Lemma~\ref{lem:ko}, Theorem~\ref{thm:rinv} ($k = 1$), and
+the moment assumptions on $\sigma$.
+
+In~(2), put $I_\sigma := \int_{\R} \sigma > 0$ and
+$I_g := \int_{\R} e^{-x^2}\,dx = \sqrt{\pi}$. If $p < q$ and $T$ extends
+$\partial_x$, testing $v_\lambda(x, y) := e^{\lambda x}$ ($\lambda \ge 1$) via
+$\int_{\R} e^{r \lambda x - x^2}\,dx = e^{r^2 \lambda^2/4} I_g$ gives
+$\|\iota_{k,p} v_\lambda\| \le (k + 1)^{1/p} \lambda^k (I_g I_\sigma)^{1/p}
+e^{p \lambda^2/4}$ while $\|T(\iota_{k,p} v_\lambda)\| \ge \lambda
+(I_g I_\sigma)^{1/q} e^{q \lambda^2/4}$, contradicting boundedness as
+$\lambda \to \infty$. If $1 \le q < p$, H\"older's inequality yields a bounded
+inclusion $L^p(\mu_\omega) \hookrightarrow L^q(\mu_\omega)$ and hence a unique
+extension $T$; choosing $\beta := \frac{1}{2}(1/p + 1/q) \in (1/p, 1/q)$, the
+function $f(x, y) := e^{\beta x^2}$ lies in $C^{k-1,q}(\R^2, \omega)$ (since
+$1 - q \beta > 0$) yet not in $L^p(\R^2, \mu_\omega)$ (since $p \beta - 1 > 0$),
+so $\iota_{k-1,q} f \notin \im\,T$. Part~(3) combines~(2) with
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Regular Anisotropic Gaussian Sobolev Spaces}\label{sec:aniso}
+
+\begin{proof}[Proof of Theorem~\ref{thm:aniso}]
+On each square $K_R = [-R, R]^2$ ($R > 0$), $\gamma_2 \ge e^{-2 R^2}$, so
+H\"older's inequality gives
+$\int_{K_R} |F| \le e^{2 R^2/p} (4 R^2)^{1 - 1/p} \|F\|_{L^p(\mu_{\gamma_2})}$,
+placing every component of $u \in W^{(a,b),p}(\R^2, \gamma_2)$ in
+$L^1_{\loc}(\R^2)$ and passing integration by parts from the dense core
+$C^{(a,b),p}(\R^2, \gamma_2)$, proving~(1).
+
+In~(2), restricting from $C^{1+m,p}(\R^2, \gamma_2)$ yields
+$x, e^x, y, e^y \in C^{(1,m),p}(\R^2, \gamma_2)$, and the coordinate shift
+$(A^{(m)}_p U)_{(0, j)} := U_{(1, j)}$ restricts to $T^{(m)}_p$ with
+$\|T^{(m)}_p\| \le 1$. Given
+$C \in \mathcal{C}(2, p)$, let $\mathcal{H}_0$ be the slicewise Hardy operator
+on $L^p(\R^2, \mu_{\gamma_2})$ ($\|\mathcal{H}_0\| \le C$) and define
+$(\widetilde{S} U)_{(0, j)} := \mathcal{H}_0(U_{(0, j)})$,
+$(\widetilde{S} U)_{(1, j)} := U_{(0, j)}$ ($0 \le j \le m$), so
+$\|\widetilde{S}\| \le (1 + C^p)^{1/p}$. For every
+$f \in C^\infty(\R^2) \cap C^{(0,m),p}(\R^2, \gamma_2)$, the primitive
+$G(x, y) := \int_0^x f(t, y)\,dt$ satisfies
+$\widetilde{S}(\iota^{(0,m)}_p f) = \iota^{(1,m)}_p G$ directly (as no
+$(0, m + 1)$ index is present), so by density of $C^\infty$ functions
+$\widetilde{S}$ restricts to a right inverse $S$ with
+$T^{(m)}_p \circ S = \id$, $\|S\| \le (1 + C^p)^{1/p}$, and projection
+$P := S \circ T^{(m)}_p$ satisfying $P^2 = P$ and $\ker P = \ker T^{(m)}_p$.
+Testing $v_n(x, y) = e^{n x}$ gives
+$\|T^{(m)}_p v_n\|^p / \|v_n\|^p = n^p / (1 + n^p) \to 1$, so
+$\|T^{(m)}_p\| = 1$.
+
+In~(3), taking $C = 1/\sqrt{2} \in \mathcal{C}(2, 2)$ yields a right inverse
+$S_0$ with $\|S_0\| \le \sqrt{3/2}$, while testing any right inverse $S$ of
+$T^{(m)}_2$ on $w = \iota^{(0,m)}_2(1)$ and applying the Stein inequality of
+Subsection~\ref{subsec:main-proof} to the $(0, 0)$ and $(1, 0)$ components
+forces $\|S\| \ge \sqrt{3/2}$.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All thirty-eight public definitions and sixty-two exported theorems and lemmas
+are formalized in Lean~4 with Mathlib in \texttt{Mathoverflow139806.lean}
+(namespace \texttt{Mathoverflow139806}), with no \texttt{sorry} and depending
+solely on \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Tables~\ref{tab:defs} and~\ref{tab:lean} list the core public definitions and
+the principal exported theorems with their exact line numbers.
+
+\begin{table}[htbp]
+\centering
+\caption{Core public definitions in \texttt{Mathoverflow139806.lean}.}\label{tab:defs}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Lean definition & Line & Lean definition & Line \\
+\midrule
+\leandecl{InSmoothSobolevCore} & 58 & \leandecl{weightedSobolevSpace} & 71 \\
+\leandecl{ExtendsPartialX} & 75 & \leandecl{AdmissibleWeightedSobolev} & 81 \\
+\leandecl{gaussianWeight} & 88 & \leandecl{productWeight} & 91 \\
+\leandecl{partialXOperator} & 463 & \leandecl{expPowerWeight} & 512 \\
+\leandecl{hardyOp} & 514 & \leandecl{hardyAdmissibleConstants} & 516 \\
+\leandecl{ratSeq} & 2116 & \leandecl{spikeSeries} & 2122 \\
+\leandecl{spikeFactor} & 2125 & \leandecl{spikeProductWeight} & 2128 \\
+\leandecl{planarHardy} & 2576 & \leandecl{HasVanishingDerivativeCutoffs} & 2894 \\
+\leandecl{HasLocalBpCondition} & 4862 & \leandecl{InWeakWeightedSobolev} & 5691 \\
+\leandecl{anisotropicSobolevSpace} & 6541 & \leandecl{anisotropicPartialX} & 6624 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Principal exported declarations in \texttt{Mathoverflow139806.lean}.}\label{tab:lean}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Result & Lean declaration & Line \\
+\midrule
+Section~\ref{subsec:setup} & \leandecl{norm\_jetOfSmooth\_rpow} & 342 \\
+Section~\ref{subsec:setup} & \leandecl{extendsPartialX\_unique} & 385 \\
+Section~\ref{subsec:setup} & \leandecl{weightedSobolevSpace\_zero\_eq\_top} & 479 \\
+Theorem~\ref{thm:hardy}(1) & \leandecl{integrable\_exp\_expPowerWeight\_iff} & 708 \\
+Section~\ref{subsec:mills} & \leandecl{integral\_Ioi\_exp\_neg\_rpow\_eq\_gamma} & 790 \\
+Theorem~\ref{thm:hardy}(3) & \leandecl{hardy\_expPower\_l1\_isLeast} & 944 \\
+Theorem~\ref{thm:hardy}(3) & \leandecl{hardy\_gaussian\_l1\_isLeast} & 1069 \\
+Theorem~\ref{thm:hardy}(3) & \leandecl{hardy\_laplace\_l1\_isLeast} & 1077 \\
+Theorem~\ref{thm:hardy}(5) & \leandecl{hardy\_gaussian\_l2\_remainder\_Ioi} & 1154 \\
+Theorem~\ref{thm:hardy}(5) & \leandecl{hardy\_gaussian\_l2\_isLeast} & 1445 \\
+Theorem~\ref{thm:hardy}(5) & \leandecl{hardy\_gaussian\_l2\_equality\_iff} & 1592 \\
+Theorem~\ref{thm:hardy}(2) & \leandecl{hardy\_expPower\_lp\_mem} & 1667 \\
+Theorem~\ref{thm:hardy}(4) & \leandecl{hardy\_laplace\_lp\_isLeast} & 1893 \\
+Theorem~\ref{thm:hardy}(2) & \leandecl{hardy\_expPower\_lp\_nonempty\_iff} & 2028 \\
+Lemma~\ref{lem:spike} & \leandecl{lintegral\_spikeFactor\_inv\_eq\_top} & 2259 \\
+Lemma~\ref{lem:cutoff} & \leandecl{hasVanishingDerivativeCutoffs\_spikeFactor} & 2898 \\
+Theorem~\ref{thm:rinv} & \leandecl{productWeight\_rightInverse\_of\_cutoffs} & 4223 \\
+Theorem~\ref{thm:main}(1)--(2) & \leandecl{admissibleWeightedSobolev\_spikeProductWeight} & 4497 \\
+Theorem~\ref{thm:main}(3) & \leandecl{spikeProductWeight\_l2\_rightInverse\_norm\_isLeast} & 4802 \\
+Section~\ref{subsec:setup} & \leandecl{weightedSobolevSpace\_completion\_isometryEquiv} & 4815 \\
+Theorem~\ref{thm:main} & \leandecl{mathoverflow\_139806\_exists} & 4845 \\
+Theorem~\ref{thm:main} & \leandecl{mathoverflow\_139806\_main} & 4856 \\
+Theorem~\ref{thm:nogo}(1) & \leandecl{not\_admissibleWeightedSobolev\_of\_localBp} & 5537 \\
+Theorem~\ref{thm:nogo}(2) & \leandecl{not\_admissibleWeightedSobolev\_of\_continuous\_pos} & 5673 \\
+Theorem~\ref{thm:nogo}(2) & \leandecl{not\_admissibleWeightedSobolev\_gaussian} & 5679 \\
+Theorem~\ref{thm:nogo}(3) & \leandecl{not\_surjective\_weakWeightedSobolev} & 5695 \\
+Lemma~\ref{lem:ko} & \leandecl{hasVanishingDerivativeCutoffs\_one\_of\_lintegral\_top} & 5879 \\
+Theorem~\ref{thm:iff}(1) & \leandecl{productWeight\_admissible\_iff} & 6132 \\
+Theorem~\ref{thm:iff}(2) & \leandecl{productWeight\_exponent\_trichotomy} & 6178 \\
+Theorem~\ref{thm:iff}(3) & \leandecl{admissibleWeightedSobolev\_spikeProductWeight\_iff\_eq} & 6514 \\
+Theorem~\ref{thm:aniso}(1) & \leandecl{anisotropicGaussian\_weakDerivatives} & 6631 \\
+Theorem~\ref{thm:aniso}(2) & \leandecl{anisotropicGaussian\_surjective\_and\_split} & 6679 \\
+Theorem~\ref{thm:aniso}(3) & \leandecl{anisotropicGaussian\_l2\_rightInverse\_norm\_isLeast} & 7064 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{BouchitteButtazzoSeppecher1997}
+G.~Bouchitt\'e, G.~Buttazzo, and P.~Seppecher, \emph{Energies with respect to a
+measure and applications to low dimensional structures}, Calc. Var. Partial
+Differential Equations \textbf{5} (1997), no.~1, 37--54,
+\url{https://doi.org/10.1007/s005260050058}.
+
+\bibitem{ChiadoPiatSerraCassano1994}
+V.~Chiad\`o Piat and F.~Serra Cassano, \emph{Relaxation of degenerate
+variational integrals}, Nonlinear Anal. \textbf{22} (1994), no.~4, 409--424,
+\url{https://doi.org/10.1016/0362-546X(94)90165-1}.
+
+\bibitem{KufnerOpic1984}
+A.~Kufner and B.~Opic, \emph{How to define reasonably weighted Sobolev spaces},
+Comment. Math. Univ. Carolin. \textbf{25} (1984), no.~3, 537--554,
+\url{https://dml.cz/handle/10338.dmlcz/106325}.
+
+\bibitem{Mazya2011}
+V.~Maz'ya, \emph{Sobolev Spaces with Applications to Elliptic Partial
+Differential Equations}, 2nd, revised and augmented ed., Grundlehren Math.
+Wiss., vol.~342, Springer, Heidelberg, 2011,
+\url{https://doi.org/10.1007/978-3-642-15564-2}.
+
+\bibitem{Muckenhoupt1972}
+B.~Muckenhoupt, \emph{Hardy's inequality with weights}, Studia Math.
+\textbf{44} (1972), no.~1, 31--38,
+\url{https://doi.org/10.4064/sm-44-1-31-38}.
+
+\bibitem{OpicKufner1990}
+B.~Opic and A.~Kufner, \emph{Hardy-Type Inequalities}, Pitman Res. Notes Math.
+Ser., vol.~219, Longman Sci. Tech., Harlow, 1990.
+
+\bibitem{Ritwik2013}
+Ritwik, \emph{Is there an appropriate weighted Sobolev space to include
+exponential map and projection map?}, MathOverflow question 139806 (2013),
+\url{https://mathoverflow.net/questions/139806}.
+
+\bibitem{Zhikov1998}
+V.~V. Zhikov, \emph{Weighted Sobolev spaces}, Sb. Math. \textbf{189} (1998),
+no.~8, 1139--1170,
+\url{https://doi.org/10.1070/SM1998v189n08ABEH000344}.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,484 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-139806"
+  description: >-
+    Lean 4 / Mathlib formalization of the companion paper
+    paper/mathoverflow_139806.tex resolving MathOverflow question 139806 posed
+    by Ritwik (August 19, 2013) on the existence of a strictly positive
+    measurable weight omega on R^2 and integers k, p, q >= 1 such that the
+    smooth-core completion weighted Sobolev space W^{k,p}(R^2, omega) contains
+    the coordinate projections x, y and coordinate exponentials exp x, exp y
+    while partial differentiation T(v) = d_x v extends to a surjective bounded
+    linear operator onto W^{k-1,q}(R^2, omega). Proves an all-order affirmative
+    resolution for every k >= 1 and 1 <= p < inf with q = p via explicit Borel
+    product weights omega_{k p}(x, y) = exp(-x^2) sigma_{k p}(y) <=
+    exp(-(x^2 + y^2)) carrying dense rational zero-like spikes, establishing
+    ||T|| = 1, an explicit bounded linear right inverse R, isometric equivalence
+    with the abstract Cauchy completion, and the exact minimum L^2 right-inverse
+    norm sqrt(3 / 2); proves universal impossibility under any local Kufner-Opic
+    B_p condition (refuting all continuous positive weights including the planar
+    Gaussian) and on weak-derivative Sobolev spaces; proves the exact k = 1,
+    1 < p < inf Kufner-Opic necessary and sufficient criterion and full
+    q-exponent trichotomy; determines the sharp super-exponential Hardy
+    thresholds and exact constants Gamma(1 + 1 / alpha), p, and 1 / sqrt 2 (with
+    all L^2 Gaussian extremizers) for exp(-|x|^alpha); and establishes full
+    regular surjectivity, complemented splitting, and minimum L^2 right-inverse
+    norm sqrt(3 / 2) on anisotropic Gaussian Sobolev spaces
+    W^{(1, m), p}(R^2, exp(-(x^2 + y^2))) for all m >= 0.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.FA", "math.AP"]
+  msc2020: ["46E35", "47F05", "26D15", "35F05"]
+
+sources:
+  - title: "Surjectivity of Partial Differentiation on Weighted Planar Sobolev Spaces Containing Coordinate Exponentials and Projections"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_139806.tex"
+    relationship: "other"
+    note: "Complete affirmative resolution of MathOverflow question 139806 for all k >= 1 and 1 <= p < inf with q = p and exact minimum L^2 right-inverse norm sqrt(3 / 2), universal local-B_p, continuous-weight, Gaussian, and weak-space impossibility theorems, exact k = 1 Kufner-Opic criterion and all-order q = p exponent trichotomy, sharp super-exponential Hardy constants and thresholds for exp(-|x|^alpha), and regular anisotropic Gaussian Sobolev splitting, formalized in Lean 4 with companion AMS paper (paper/mathoverflow_139806.tex, paper/mathoverflow_139806.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Is there an appropriate weighted Sobolev space to include exponential map and projection map?"
+    authors:
+      - "Ritwik"
+    id: "https://mathoverflow.net/questions/139806"
+    type: "other"
+    location: "MathOverflow question 139806, https://mathoverflow.net/questions/139806 (August 19, 2013)"
+    relationship: "background"
+    note: "Defines W^{k,p}(R^2, omega) as the completion under the weighted Sobolev p-norm of k-times differentiable functions of finite weighted Sobolev p-norm, asks whether there exist omega and integers k, p, q such that x, exp x, y, exp y lie in W^{k,p}(R^2, omega) and T(v) = d_x v is a surjective bounded linear operator onto W^{k-1,q}(R^2, omega), and proposes exp(-(x^2 + y^2)) as a candidate."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "How to define reasonably weighted Sobolev spaces"
+    authors:
+      - "A. Kufner"
+      - "B. Opic"
+    id: "https://dml.cz/handle/10338.dmlcz/106325"
+    type: "paper"
+    location: "Comment. Math. Univ. Carolin. 25 (1984), no. 3, 537-554"
+    relationship: "background"
+    note: "Introduces the local B_p integrability condition omega^{-1/(p-1)} in L^1_loc governing local L^1 embedding and closability of smooth-core weighted Sobolev spaces."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Hardy's inequality with weights"
+    authors:
+      - "B. Muckenhoupt"
+    id: "https://doi.org/10.4064/sm-44-1-31-38"
+    type: "paper"
+    location: "Studia Math. 44 (1972), no. 1, 31-38"
+    relationship: "background"
+    note: "Foundational reference on weighted L^p Hardy inequalities underlying longitudinal integration on super-exponentially weighted spaces."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Weighted Sobolev spaces"
+    authors:
+      - "V. V. Zhikov"
+    id: "https://doi.org/10.1070/SM1998v189n08ABEH000344"
+    type: "paper"
+    location: "Sb. Math. 189 (1998), no. 8, 1139-1170"
+    relationship: "background"
+    note: "Background reference on smooth-core completion weighted Sobolev spaces and degenerate weights."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proofs of all 62 exported statements (31 theorems and 31
+    supporting lemmas) across 38 tactic-free public definitions in namespace
+    Mathoverflow139806: smooth-core jet isometry, uniqueness and canonical
+    norm-1 partial differentiation d_x, k = 0 L^q density, and isometric
+    equivalence with UniformSpace.Completion; sharp super-exponential moment
+    and Hardy theory for exp(-|x|^alpha) (alpha > 1 membership, alpha >= 1 Hardy
+    threshold, exact L^1 constant Gamma(1 + 1 / alpha), exact L^p Laplace
+    constant p, exact L^2 Gaussian defect identity, constant 1 / sqrt 2, and
+    extremizer classification, plus general L^p Young-Gamma bound); the dense
+    rational spike weight omega_{k p}(x, y) = exp(-x^2) sigma_{k p}(y),
+    all-order vanishing-derivative cutoffs, bounded linear right inverse, exact
+    minimum L^2 right-inverse norm sqrt(3 / 2), and affirmative resolution of
+    MathOverflow 139806; universal impossibility under local B_p (including all
+    continuous positive weights and the planar Gaussian) and on weak-derivative
+    spaces; the exact k = 1, 1 < p < inf Kufner-Opic iff and all-order q = p
+    exponent trichotomy; and regular anisotropic Gaussian Sobolev weak
+    derivatives, surjectivity, complemented kernel splitting, and exact minimum
+    L^2 right-inverse norm sqrt(3 / 2).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+      scope: >-
+        All-order rational-spike right-inverse construction, local-B_p and
+        weak-space impossibility proofs, constructive Kufner-Opic converse and
+        q-exponent trichotomy, super-exponential Hardy constants and extremizers,
+        anisotropic Gaussian splitting, Lean 4 formalization in
+        Mathoverflow139806.lean, and companion exposition
+        paper/mathoverflow_139806.tex.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified all 38 public definitions and 62 exported theorem and lemma
+    statements against MathOverflow question 139806, independently verified the
+    ten-decimal Hardy constant table, Gaussian L^2 defect identity, and cutoff
+    constants in Python, checked zero-sorry and standard-axiom-only compilation
+    under mathlibStandardSet linters, verified Challenge.lean against
+    Solution.lean with comparator, and checked alignment with
+    paper/mathoverflow_139806.tex.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow139806.lean"
+    description: >-
+      Self-contained definitions and proofs resolving MathOverflow question
+      139806 together with sharp super-exponential Hardy inequalities, local-B_p
+      and weak-space no-go theorems, exact Kufner-Opic and q-exponent
+      characterizations, and regular anisotropic Gaussian Sobolev splitting.
+  - path: "Challenge.lean"
+    description: >-
+      Statement-only challenge module containing all 38 tactic-free public
+      definitions and 62 exported theorem and lemma signatures for comparator
+      verification.
+  - path: "Solution.lean"
+    description: >-
+      Solution module importing Mathoverflow139806 for kernel-level verification
+      against Challenge.lean via comparator.
+
+alignment:
+  definitions: "matched"
+  statements:
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.mem_weightedSobolevSpace_iff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Membership in W^{k,p}(R^2, omega) equals membership in closure(smoothJetRange omega k p)."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.norm_jetOfSmooth_rpow"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact weighted Sobolev p-norm identity ||jetOfSmooth v||^p = sum_{|alpha| <= k} int |d^alpha v|^p omega."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.jetOfSmooth_injective"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Injectivity of the smooth jet embedding jetOfSmooth for almost everywhere strictly positive weights."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.extendsPartialX_unique"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Uniqueness of any bounded linear operator W^{k,p}(R^2, omega) -> W^{k-1,q}(R^2, omega) extending d_x."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.ambientPartialX_bound"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Contractive norm bound on the coordinate-shift map between Sobolev jet spaces for k >= 1."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.ambientPartialX_maps_sobolev"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Invariance showing ambientPartialX maps W^{k,p}(R^2, omega) into W^{k-1,p}(R^2, omega)."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.partialXOperator_extends"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Verification that the canonical operator partialXOperator extends d_x on C^{k,p}(R^2, omega)."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.norm_partialXOperator_le_one"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Operator norm upper bound ||partialXOperator|| <= 1 on W^{k,p}(R^2, omega)."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.weightedSobolevSpace_zero_eq_top"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Density of C^{0,q}(R^2, omega) giving W^{0,q}(R^2, omega) = top for integrable omega and 1 <= q < inf."
+    - source: "Section 2.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.integrable_expPowerWeight"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Integrability of exp(-|x|^alpha) on R for every alpha > 0."
+    - source: "Theorem 1.4(1) and Section 2.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.integrable_exp_expPowerWeight_iff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Simultaneous integrability of |x|^p exp(-|x|^alpha) and exp(p x) exp(-|x|^alpha) on R iff alpha > 1."
+    - source: "Section 2.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardyOp_neg"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Reflection identity (H f)(-x) = -(H (f o neg))(x) for the two-sided Hardy primitive."
+    - source: "Section 2.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.integral_Ioi_exp_neg_rpow_eq_gamma"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Half-line moment identity int_0^inf exp(-x^alpha) dx = Gamma(1 + 1 / alpha) for all alpha > 0."
+    - source: "Section 2.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.mills_ratio_expPower_le"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Sharp tail inequality int_t^inf exp(-x^alpha) dx <= Gamma(1 + 1 / alpha) exp(-t^alpha) for alpha >= 1, t >= 0."
+    - source: "Theorem 1.4(3) and Section 2.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_expPower_l1_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact optimal L^1 Hardy constant min C(alpha, 1) = Gamma(1 + 1 / alpha) for all alpha >= 1."
+    - source: "Theorem 1.4(3) and Section 2.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_gaussian_l1_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact optimal L^1 Gaussian Hardy constant min C(2, 1) = sqrt(pi) / 2."
+    - source: "Theorem 1.4(3) and Section 2.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_laplace_l1_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact optimal L^1 Laplace Hardy constant min C(1, 1) = 1."
+    - source: "Theorem 1.4(5) and Section 2.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_gaussian_l2_remainder_Ioi"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact half-line L^2 Gaussian Hardy defect identity with remainder (1/2) int_0^inf (f - H f / x)^2 exp(-x^2)."
+    - source: "Theorem 1.4(5) and Section 2.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_gaussian_l2_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact optimal two-sided L^2 Gaussian Hardy constant min C(2, 2) = 1 / sqrt 2."
+    - source: "Theorem 1.4(5) and Section 2.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_gaussian_l2_equality_iff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Complete classification of two-sided L^2 Gaussian Hardy extremizers as half-line a.e. constant functions."
+    - source: "Theorem 1.4(2) and Section 2.4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_expPower_lp_mem"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "General L^p Young-Gamma Hardy constant p^{1/alpha} Gamma(1 + 1 / alpha) in C(alpha, p) for alpha >= 1, p >= 1."
+    - source: "Theorem 1.4(4) and Section 2.4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_laplace_lp_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact optimal L^p Laplace Hardy constant min C(1, p) = p for all 1 <= p < inf."
+    - source: "Theorem 1.4(2) and Section 2.4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hardy_expPower_lp_nonempty_iff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact Hardy threshold showing C(alpha, p) is nonempty iff alpha >= 1 (for alpha > 0 and 1 <= p < inf)."
+    - source: "Lemma 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.exists_ratSeq_mem_Ioo"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Density of the rational enumeration ratSeq in every nonempty open interval (a, b)."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.measurable_spikeSeries"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Borel measurability of the rational spike series Sigma_s : R -> [0, inf]."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.measurable_spikeFactor"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Borel measurability of the one-dimensional spike weight sigma_s : R -> R."
+    - source: "Theorem 1.1 and Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.measurable_spikeProductWeight"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Borel measurability of the planar spike product weight omega_s(x, y) = exp(-x^2) sigma_s(y)."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.spikeFactor_pos"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Strict pointwise positivity 0 < sigma_s(y) for all s, y in R."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.spikeFactor_le_exp"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Pointwise Gaussian majorization sigma_s(y) <= exp(-y^2) for all s, y in R."
+    - source: "Theorem 1.1 and Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.spikeProductWeight_pos"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Strict pointwise positivity 0 < omega_s(z) for all s in R and z in R^2."
+    - source: "Theorem 1.1 and Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.spikeProductWeight_le_gaussian"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Pointwise planar Gaussian bound omega_s(x, y) <= exp(-(x^2 + y^2)) on R^2."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.integrable_spikeFactor"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Lebesgue integrability of sigma_s on R."
+    - source: "Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.integrable_spikeProductWeight"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Lebesgue integrability of omega_s on R^2."
+    - source: "Lemma 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.ae_spikeSeries_ne_top"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Borel-Cantelli almost-everywhere finiteness of Sigma_s(y) for all s >= 0."
+    - source: "Lemma 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.ae_spikeFactor_le"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Simultaneous almost-everywhere spike decay sigma_s(y) <= 2^{(s+2)(n+1)} |y - r_n|^s for all n."
+    - source: "Lemma 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.lintegral_spikeFactor_inv_eq_top"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Divergence int_a^b sigma_s(y)^{-1/(p-1)} dy = +inf on every nonempty (a, b) for p > 1 and s >= p - 1."
+    - source: "Lemma 3.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.exists_spike_cutoff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Construction of smooth plateau cutoffs on (a, b) with arbitrarily small L^p(sigma_{k p}) derivatives up to order k."
+    - source: "Section 3.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.planarHardy_bound"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Fubini transfer of C in C(2, p) to the planar slicewise Hardy bound on L^p(R^2, exp(-x^2) sigma(y))."
+    - source: "Lemma 4.2 and Section 3.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.exists_smooth_plateau_bump"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Existence of a smooth [0, 1]-valued bump equal to 1 on [c - delta, c + delta] and 0 outside (c - 2 delta, c + 2 delta)."
+    - source: "Lemma 3.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hasVanishingDerivativeCutoffs_spikeFactor"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Order-k vanishing-derivative cutoff property of sigma_{k p} for all k >= 1 and 1 <= p < inf."
+    - source: "Theorem 3.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.productWeight_rightInverse_of_cutoffs"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact norm ||T|| = 1 and bounded linear right inverse ||R|| <= (1 + C^p)^{1/p} on product weights with order-k cutoffs."
+    - source: "Theorem 1.1(1) and Section 3.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.generators_inSmoothSobolevCore_productWeight"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Membership of x, exp x, y, and exp y in C^{k,p}(R^2, exp(-x^2) sigma(y)) under |y|^p and exp(p y) moments."
+    - source: "Theorem 1.1(1)-(2) and Section 3.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.admissibleWeightedSobolev_spikeProductWeight"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Admissibility of (omega_{k p}, k, p, p) with ||T|| = 1 and explicit bounded right inverse for all k >= 1, 1 <= p < inf."
+    - source: "Theorem 1.1(3) and Section 3.3 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.spikeProductWeight_l2_rightInverse_norm_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact minimum L^2 right-inverse operator norm sqrt(3 / 2) for T_{k, 2, omega_{2 k}} across all k >= 1."
+    - source: "Section 1.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.weightedSobolevSpace_completion_isometryEquiv"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Linear isometry between the Cauchy completion UniformSpace.Completion of smoothJetRange and W^{k,p}(R^2, omega)."
+    - source: "Theorem 1.1 (paper/mathoverflow_139806.tex); MathOverflow 139806"
+      lean: "Mathoverflow139806.mathoverflow_139806_exists"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "All-order affirmative resolution of MathOverflow 139806 for every integer pair k >= 1, p >= 1 with q = p."
+    - source: "Theorem 1.1 (paper/mathoverflow_139806.tex); MathOverflow 139806"
+      lean: "Mathoverflow139806.mathoverflow_139806_main"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Affirmative existential resolution of MathOverflow question 139806 with measurable strictly positive omega."
+    - source: "Theorem 1.2(1) and Section 4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.not_admissibleWeightedSobolev_of_localBp"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Universal non-admissibility of (omega, k, p, q) whenever omega satisfies a local B_p condition on any open rectangle."
+    - source: "Theorem 1.2(2) and Section 4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hasLocalBpCondition_of_continuous_pos"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Verification that every continuous strictly positive weight on R^2 satisfies HasLocalBpCondition."
+    - source: "Theorem 1.2(2) and Section 4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.not_admissibleWeightedSobolev_of_continuous_pos"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Impossibility of admissibility for every continuous strictly positive weight omega, k >= 1, and 1 <= p, q < inf."
+    - source: "Theorem 1.2(2) and Section 4 (paper/mathoverflow_139806.tex); MathOverflow 139806"
+      lean: "Mathoverflow139806.not_admissibleWeightedSobolev_gaussian"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Refutation of the planar Gaussian weight exp(-(x^2 + y^2)) for all k >= 1 and 1 <= p, q < inf."
+    - source: "Theorem 1.2(3) and Section 4 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.not_surjective_weakWeightedSobolev"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Non-surjectivity of distributional d_x from W^{k,p}_weak(R^2, omega) to W^{k-1,q}_weak(R^2, omega) for all integrable omega >= 0."
+    - source: "Lemma 5.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.hasVanishingDerivativeCutoffs_one_of_lintegral_top"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Constructive order-1 vanishing-derivative cutoffs whenever int_a^b sigma^{-1/(p-1)} = +inf on all (a, b) (p > 1)."
+    - source: "Theorem 1.3(1) and Section 5.1 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.productWeight_admissible_iff"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact Kufner-Opic characterization of admissibility for (exp(-x^2) sigma(y), 1, p, p) (1 < p < inf)."
+    - source: "Theorem 1.3(2) and Section 5.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.productWeight_exponent_trichotomy"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Off-diagonal failure on product weights: unboundedness for p < q and bounded non-surjectivity for 1 <= q < p."
+    - source: "Theorem 1.3(3) and Section 5.2 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.admissibleWeightedSobolev_spikeProductWeight_iff_eq"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact exponent criterion showing (omega_{k p}, k, p, q) is admissible iff q = p for all k >= 1, 1 <= p, q < inf."
+    - source: "Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.anisotropicAmbientPartialX_bound"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Contractive norm bound on the anisotropic d_x jet shift from order (1, m) to order (0, m)."
+    - source: "Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.inAnisotropicCore_partialX"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Closure showing d_x maps the smooth anisotropic core C^{(1, m), p} into C^{(0, m), p}."
+    - source: "Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.anisotropicAmbientPartialX_maps"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Invariance showing anisotropicAmbientPartialX maps W^{(1, m), p}(R^2, omega) into W^{(0, m), p}(R^2, omega)."
+    - source: "Theorem 1.5(1) and Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.anisotropicGaussian_weakDerivatives"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Local integrability and distributional weak mixed-partial identities for every jet in W^{(a, b), p}(R^2, gamma_2)."
+    - source: "Theorem 1.5(2) and Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.anisotropicGaussian_surjective_and_split"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Generator membership, surjectivity, exact norm 1, right inverse, and complemented kernel on W^{(1, m), p}(R^2, gamma_2)."
+    - source: "Theorem 1.5(3) and Section 6 (paper/mathoverflow_139806.tex)"
+      lean: "Mathoverflow139806.anisotropicGaussian_l2_rightInverse_norm_isLeast"
+      module: "Mathoverflow139806"
+      status: "proved"
+      note: "Exact minimum L^2 right-inverse operator norm sqrt(3 / 2) for anisotropic d_x on W^{(1, m), 2}(R^2, gamma_2)."
