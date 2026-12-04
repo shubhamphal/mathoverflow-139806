@@ -351,7 +351,8 @@ theorem norm_jetOfSmooth_rpow {ω : ℝ × ℝ → ℝ} (hωm : Measurable ω) (
   have hlp : ‖(hv.2 α).toLp (mixedPartial (α.1.1, α.1.2) v)‖ = (eLpNorm (mixedPartial (α.1.1, α.1.2)
     v) (ofReal p) (weightMeasure ω)).toReal := by rw [Lp.norm_toLp]
   change ‖(hv.2 α).toLp (mixedPartial (α.1.1, α.1.2) v)‖ ^ p = _
-  rw [hlp, eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) ofReal_ne_top, htr,
+  rw [hlp, eLpNorm_eq_lintegral_rpow_enorm_toReal (by positivity) ofReal_ne_top
+    (hv.2 α).aestronglyMeasurable, htr,
     one_div, toReal_rpow, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp0.ne', ENNReal.rpow_one]
   have hfnt : Integrable (fun z => |mixedPartial (α.1.1, α.1.2) v z| ^ p) (weightMeasure ω) := by
     simpa only [htr, norm_eq_abs] using (hv.2 α).integrable_norm_rpow (by positivity) ofReal_ne_top
@@ -2228,7 +2229,7 @@ lemma ae_spikeFactor_le {s : ℝ} (hs : 0 < s) : ∀ᵐ y : ℝ, ∀ n : ℕ,
   by_cases hyr : y = ratSeq n
   · exfalso; apply hfn'
     have hterm : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) * (ofReal (|y - ratSeq n| ^ s))⁻¹ ≤
-      spikeSeries s y := ENNReal.le_tsum n
+      spikeSeries s y := by unfold spikeSeries; exact ENNReal.le_tsum n
     have hc : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) ≠ 0 := (ofReal_pos.mpr (rpow_pos_of_pos
       two_pos _)).ne'
     simp only [hyr, sub_self, abs_zero, zero_rpow hs.ne', ofReal_zero, ENNReal.inv_zero,
@@ -2237,7 +2238,7 @@ lemma ae_spikeFactor_le {s : ℝ} (hs : 0 < s) : ∀ᵐ y : ℝ, ∀ n : ℕ,
   · have hd : 0 < |y - ratSeq n| := abs_pos.mpr (sub_ne_zero.mpr hyr)
     have hds : 0 < |y - ratSeq n| ^ s := rpow_pos_of_pos hd s
     have hterm : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) * (ofReal (|y - ratSeq n| ^ s))⁻¹ ≤
-      spikeSeries s y := ENNReal.le_tsum n
+      spikeSeries s y := by unfold spikeSeries; exact ENNReal.le_tsum n
     have hval : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1)) / |y - ratSeq n| ^ s) ≤
         spikeSeries s y := by rwa [ENNReal.ofReal_div_of_pos hds, div_eq_mul_inv]
     have htr : (2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1)) / |y - ratSeq n| ^ s ≤
@@ -2583,10 +2584,8 @@ private lemma memLp_productWeight_iff {σ : ℝ → ℝ} (hσm : Measurable σ) 
   have hw_nn : ∀ z, 0 ≤ productWeight σ z := fun z => mul_nonneg (exp_pos _).le (hσp z.2).le
   have hasm_w : AEStronglyMeasurable f (weightMeasure (productWeight σ)) := hfm.mono_ac
     (withDensity_absolutelyContinuous volume _)
-  have hiff : MemLp f (ofReal p) (weightMeasure (productWeight σ)) ↔ eLpNorm f (ofReal p)
-    (weightMeasure (productWeight σ)) < ⊤ := ⟨fun h => h.2, fun h => ⟨hasm_w, h⟩⟩
-  rw [hiff]
-  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top,
+  change eLpNorm f (ofReal p) (weightMeasure (productWeight σ)) < ⊤ ↔ _
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top hasm_w,
     toReal_ofReal hp0.le, ENNReal.rpow_lt_top_iff_of_pos (one_div_pos.mpr hp0), weightMeasure,
     lintegral_withDensity_eq_lintegral_mul₀ hws.ennreal_ofReal.aemeasurable
     (hfm.aemeasurable.enorm.pow_const p)]
@@ -2784,7 +2783,8 @@ private noncomputable def planarHardyCLM {σ : ℝ → ℝ} (hσm : Measurable �
         ‖hhl.toLp h‖ = (∫ z, |h z| ^ p * productWeight σ z) ^ (1 / p) := by
       intro h hhm hhi hhl
       rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr
-        hp0).ne' ofReal_ne_top, toReal_ofReal hp0.le, one_div, ← toReal_rpow]
+        hp0).ne' ofReal_ne_top hhl.aestronglyMeasurable, toReal_ofReal hp0.le,
+        one_div, ← toReal_rpow]
       congr 1; unfold weightMeasure
       rw [lintegral_withDensity_eq_lintegral_mul₀ hws.ennreal_ofReal.aemeasurable
         (hhm.aemeasurable.enorm.pow_const p), integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun z
@@ -2942,7 +2942,8 @@ private lemma nrmLp {ω : ℝ × ℝ → ℝ} (hωm : Measurable ω) (hω0 : ∀
     {h : ℝ × ℝ → ℝ} (hh : MemLp h (ofReal p) (weightMeasure ω)) :
     ‖hh.toLp h‖ ^ p = ∫ z, |h z| ^ p * ω z := by
   have hp_ne : ofReal p ≠ 0 := (ofReal_pos.mpr hp).ne'
-  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne ofReal_ne_top, toReal_ofReal hp.le,
+  rw [Lp.norm_toLp, eLpNorm_eq_lintegral_rpow_enorm_toReal hp_ne ofReal_ne_top
+    hh.aestronglyMeasurable, toReal_ofReal hp.le,
     one_div, toReal_rpow, ← ENNReal.rpow_mul, inv_mul_cancel₀ hp.ne', ENNReal.rpow_one]
   have hint := hh.integrable_norm_rpow hp_ne ofReal_ne_top
   simp only [toReal_ofReal hp.le, norm_eq_abs] at hint; have h1 : ∫ z, |h z| ^ p ∂weightMeasure ω =
@@ -2959,10 +2960,10 @@ private lemma nrmLp {ω : ℝ × ℝ → ℝ} (hωm : Measurable ω) (hω0 : ∀
 private lemma mlpMb {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ≥0∞} {f g : α → ℝ} (hg :
     MemLp g p μ) (hf : AEStronglyMeasurable f μ) {M : ℝ} (hM : ∀ z, |f z| ≤ M) : MemLp (fun z => f z
     * g z) p μ :=
-  ⟨hf.mul hg.1, (eLpNorm_mono_ae (ae_of_all _ fun z => by
+  (eLpNorm_mono_ae (hf.mul hg.aestronglyMeasurable) (ae_of_all _ fun z => by
     simp only [norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right ((hM z).trans (le_abs_self M)) (abs_nonneg _))).trans_lt
-    ((hg.const_mul M).2)⟩
+    (hg.const_mul M)
 private lemma mlpBw {ω : ℝ × ℝ → ℝ} (_hω_meas : Measurable ω) (hω0 : ∀ z, 0 ≤ ω z) (hωi : Integrable
     ω) {p : ℝ} (hp : 0 < p) {h : ℝ × ℝ → ℝ} (hh_asm : AEStronglyMeasurable h (weightMeasure ω)) {M :
     ℝ} (_hM : 0 ≤ M) (hbd : ∀ z, |h z| ≤ M) : MemLp h (ofReal p) (weightMeasure ω) ∧
@@ -4538,13 +4539,14 @@ private lemma gausL2Cs {σ : ℝ → ℝ} (hσ_m : Measurable σ) (hσp : ∀ y,
   have hwm : Measurable (productWeight σ) := ((continuous_exp.comp ((continuous_fst.pow
     2).neg)).measurable).mul (hσ_m.comp measurable_snd)
   have h2m : ∀ {f : ℝ × ℝ → ℝ}, AEStronglyMeasurable f → Integrable (fun z => f z ^ 2) →
-      MemLp f 2 volume := fun {f} hf hi => ⟨hf, by
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top,
+      MemLp f 2 volume := fun {f} hf hi => by
+    change eLpNorm f 2 volume < ⊤
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal two_ne_zero ENNReal.ofNat_ne_top hf,
       ENNReal.toReal_ofNat]
     refine rpow_lt_top_of_nonneg (by positivity) ?_
     rw [lintegral_congr_ae (ae_of_all _ fun z => show ‖f z‖ₑ ^ (2 : ℝ) = ‖f z ^ 2‖ₑ by
       rw [show (2 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, ENNReal.rpow_natCast, sq, sq, enorm_mul])]
-    exact hi.2.ne⟩
+    exact hi.2.ne
   have h2eq : ofReal 2 = (2 : ℝ≥0∞) := by norm_num
   have hm1 : MemLp (fun z => w z * √(productWeight σ z)) (ofReal 2) volume := h2eq.symm ▸ h2m
     (hwc.measurable.mul hwm.sqrt).aestronglyMeasurable (hw2.congr (ae_of_all _ fun z =>
@@ -4880,8 +4882,8 @@ private lemma l1_bound_of_localBp_rect {ω : ℝ × ℝ → ℝ} (hωm : Measura
       F).stronglyMeasurable_mk.aestronglyMeasurable.congr ((hae.and hωp).mono fun z ⟨h, hpz⟩ => (h
       (ofReal_pos.mpr hpz).ne').symm)
     have hlt := Lp.eLpNorm_lt_top F
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top,
-      toReal_ofReal hp0.le] at hlt
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top
+      (Lp.aestronglyMeasurable F), toReal_ofReal hp0.le] at hlt
     have hli : (∫⁻ z, ‖(F : ℝ × ℝ → ℝ) z‖ₑ ^ p ∂weightMeasure ω) =
         ∫⁻ z, ofReal (|(F : ℝ × ℝ → ℝ) z| ^ p * ω z) := by
       unfold weightMeasure
@@ -4899,7 +4901,7 @@ private lemma l1_bound_of_localBp_rect {ω : ℝ × ℝ → ℝ} (hωm : Measura
     refine ⟨hasm, hint, ?_⟩
     rw [integral_eq_lintegral_of_nonneg_ae (hωp.mono fun z hz => mul_nonneg (by positivity) hz.le)
       hint.1, ← hli, Lp.norm_def, eLpNorm_eq_lintegral_rpow_enorm_toReal
-      (ofReal_pos.mpr hp0).ne' ofReal_ne_top, toReal_ofReal hp0.le,
+      (ofReal_pos.mpr hp0).ne' ofReal_ne_top (Lp.aestronglyMeasurable F), toReal_ofReal hp0.le,
       ← toReal_rpow, one_div, rpow_inv_rpow toReal_nonneg hp0.ne']
   rcases eq_or_lt_of_le hp with rfl | hp1
   · obtain ⟨c, hc, hcw⟩ := h1 rfl; refine ⟨c⁻¹, inv_nonneg.mpr hc.le, fun F => ?_⟩
@@ -4923,29 +4925,29 @@ private lemma l1_bound_of_localBp_rect {ω : ℝ × ℝ → ℝ} (hωm : Measura
       _).aestronglyMeasurable.restrict, lt_of_eq_of_lt
         (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => by
           exact enorm_eq_ofReal (rpow_pos_of_pos hz _).le)) (hgt hp1)⟩
-    have hmg : MemLp (fun z => ω z ^ (-1 / p)) (ofReal q) (volume.restrict Q) :=
-      ⟨(hωm.pow_const _).aestronglyMeasurable.restrict, by
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hq0).ne' ofReal_ne_top,
-          toReal_ofReal hq0.le]
-        refine rpow_lt_top_of_nonneg (by positivity) (ne_of_lt (lt_of_eq_of_lt
-          (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => ?_)) (hgt hp1)))
-        dsimp; rw [enorm_eq_ofReal (rpow_pos_of_pos hz _).le, ofReal_rpow_of_nonneg (rpow_pos_of_pos
-          hz _).le hq0.le, ← rpow_mul hz.le, show -1 / p * q = -1 / (p - 1)
-          by dsimp [q]; field_simp [hp0.ne', hp1'.ne']]⟩
+    have hmg : MemLp (fun z => ω z ^ (-1 / p)) (ofReal q) (volume.restrict Q) := by
+      change eLpNorm _ _ _ < ⊤
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hq0).ne' ofReal_ne_top
+        (hωm.pow_const _).aestronglyMeasurable.restrict, toReal_ofReal hq0.le]
+      refine rpow_lt_top_of_nonneg (by positivity) (ne_of_lt (lt_of_eq_of_lt
+        (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => ?_)) (hgt hp1)))
+      dsimp; rw [enorm_eq_ofReal (rpow_pos_of_pos hz _).le, ofReal_rpow_of_nonneg (rpow_pos_of_pos
+        hz _).le hq0.le, ← rpow_mul hz.le, show -1 / p * q = -1 / (p - 1)
+        by dsimp [q]; field_simp [hp0.ne', hp1'.ne']]
     refine ⟨(∫ z in Q, ω z ^ (-1 / (p - 1))) ^ (1 / q), rpow_nonneg (integral_nonneg_of_ae
       ((ae_restrict_of_ae hωp).mono fun _ hz => (rpow_pos_of_pos hz _).le)) _, fun F => ?_⟩
     obtain ⟨hasm, hint, hv⟩ := hF_int F
     have hmf : MemLp (fun z => |(F : ℝ × ℝ → ℝ) z| * ω z ^ (1 / p)) (ofReal p) (volume.restrict Q)
-      :=
-      ⟨(hasm.norm.mul (hωm.pow_const _).aestronglyMeasurable).restrict, by
-        rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top,
-          toReal_ofReal hp0.le]
-        refine rpow_lt_top_of_nonneg (by positivity) (ne_of_lt (lt_of_eq_of_lt
-          (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => ?_)) hint.integrableOn.2))
-        dsimp; rw [enorm_eq_ofReal (mul_nonneg (abs_nonneg _) (rpow_pos_of_pos hz _).le),
-          ofReal_rpow_of_nonneg (mul_nonneg (abs_nonneg _) (rpow_pos_of_pos hz _).le) hp0.le,
-          mul_rpow (abs_nonneg _) (rpow_pos_of_pos hz _).le, ← rpow_mul hz.le, one_div_mul_cancel
-          hp0.ne', rpow_one, enorm_eq_ofReal (mul_nonneg (by positivity) hz.le)]⟩
+      := by
+      change eLpNorm _ _ _ < ⊤
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top
+        (hasm.norm.mul (hωm.pow_const _).aestronglyMeasurable).restrict, toReal_ofReal hp0.le]
+      refine rpow_lt_top_of_nonneg (by positivity) (ne_of_lt (lt_of_eq_of_lt
+        (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => ?_)) hint.integrableOn.2))
+      dsimp; rw [enorm_eq_ofReal (mul_nonneg (abs_nonneg _) (rpow_pos_of_pos hz _).le),
+        ofReal_rpow_of_nonneg (mul_nonneg (abs_nonneg _) (rpow_pos_of_pos hz _).le) hp0.le,
+        mul_rpow (abs_nonneg _) (rpow_pos_of_pos hz _).le, ← rpow_mul hz.le, one_div_mul_cancel
+        hp0.ne', rpow_one, enorm_eq_ofReal (mul_nonneg (by positivity) hz.le)]
     have hcancel : ∀ᵐ z ∂volume.restrict Q, (|(F : ℝ × ℝ → ℝ) z| * ω z ^ (1 / p)) * ω z ^ (-1 / p)
       = |(F : ℝ × ℝ → ℝ) z| :=
       (ae_restrict_of_ae hωp).mono fun z hz => by
@@ -4957,13 +4959,13 @@ private lemma l1_bound_of_localBp_rect {ω : ℝ × ℝ → ℝ} (hωm : Measura
             exact ((enorm_eq_ofReal_abs _).trans ((congrArg ofReal hc).symm.trans (ofReal_mul
               h1))).trans (congrArg₂ (· * ·) (enorm_eq_ofReal h1).symm (enorm_eq_ofReal
               h2).symm))).trans_le
-        (lintegral_mul_le_Lp_mul_Lq _ hconj hmf.1.aemeasurable.enorm
-          hmg.1.aemeasurable.enorm)).trans_lt (mul_lt_top
-        (by have := hmf.2; rwa [eLpNorm_eq_lintegral_rpow_enorm_toReal
-              (ofReal_pos.mpr hp0).ne' ofReal_ne_top,
+        (lintegral_mul_le_Lp_mul_Lq _ hconj hmf.aestronglyMeasurable.aemeasurable.enorm
+          hmg.aestronglyMeasurable.aemeasurable.enorm)).trans_lt (mul_lt_top
+        (by have : eLpNorm _ _ _ < ⊤ := hmf; rwa [eLpNorm_eq_lintegral_rpow_enorm_toReal
+              (ofReal_pos.mpr hp0).ne' ofReal_ne_top hmf.aestronglyMeasurable,
               toReal_ofReal hp0.le] at this)
-        (by have := hmg.2; rwa [eLpNorm_eq_lintegral_rpow_enorm_toReal
-              (ofReal_pos.mpr hq0).ne' ofReal_ne_top,
+        (by have : eLpNorm _ _ _ < ⊤ := hmg; rwa [eLpNorm_eq_lintegral_rpow_enorm_toReal
+              (ofReal_pos.mpr hq0).ne' ofReal_ne_top hmg.aestronglyMeasurable,
               toReal_ofReal hq0.le] at this))⟩
     have hb := integral_mul_norm_le_Lp_mul_Lq hconj hmf hmg
     have he0 : ∫ z in Q, |(F : ℝ × ℝ → ℝ) z| = ∫ z in Q, ‖|(F : ℝ × ℝ → ℝ) z| * ω z ^ (1 / p)‖ * ‖ω
@@ -5309,13 +5311,11 @@ private lemma aeEqOfLpTen {μ : Measure (ℝ × ℝ)} [IsFiniteMeasure μ] {p q 
         ((Gn n : ℝ × ℝ → ℝ) - (G : ℝ × ℝ → ℝ)) :=
         (hmid n).mono fun z hz => by simp [Pi.sub_apply, Pi.add_apply, hz]
       rw [eLpNorm_congr_ae hdec]
-      refine (eLpNorm_add_le ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _))
-        ((Lp.aestronglyMeasurable _).sub (Lp.aestronglyMeasurable _)) le_rfl).trans ((add_le_add
+      refine (eLpNorm_add_le le_rfl).trans ((add_le_add
         ((eLpNorm_congr_ae (Lp.coeFn_sub F (Fn n)).symm).trans_le (h1 hp (F - Fn n)))
         ((eLpNorm_congr_ae (Lp.coeFn_sub (Gn n) G).symm).trans_le (h1 hq (Gn n - G)))).trans ?_)
       simpa only [norm_sub_rev F (Fn n), one_div, ← ofReal_norm] using hn.le) zero_le
-  exact ((eLpNorm_eq_zero_iff ((Lp.aestronglyMeasurable F).sub (Lp.aestronglyMeasurable G))
-    one_ne_zero).mp he0).mono fun _ hz => sub_eq_zero.mp hz
+  exact ((eLpNorm_eq_zero_iff one_ne_zero).mp he0).mono fun _ hz => sub_eq_zero.mp hz
 private lemma exisHeaSpl (y₀ : ℝ) : ∃ H : ℕ → ℕ → ℝ → ℝ, (∀ m n, ContDiff ℝ (⊤ : ℕ∞) (H m n)) ∧ (∀ m
     j n, j ≤ m → deriv^[j] (H m n) = H (m - j) n) ∧ (∀ m n y {B : ℝ}, 0 ≤ B → |y - y₀| ≤ B → |H m n
     y| ≤ B ^ m) ∧ (∀ m y, y ≠ y₀ → Tendsto (fun n => H m n y) atTop
@@ -5520,7 +5520,8 @@ private lemma exists_tangential_jump_jet {ω : ℝ × ℝ → ℝ} (hω0 : ∀ z
       =ᵐ[weightMeasure ω] fun z => mixedPartial (α.1.1, α.1.2) (g n) z - W α z := (Lp.coeFn_sub _
       _).trans ((MemLp.coeFn_toLp ((hgc n).2 α)).sub (MemLp.coeFn_toLp (hWm α)))
     rw [Lp.norm_def, eLpNorm_congr_ae hae, eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr
-      hq0).ne' ofReal_ne_top, toReal_ofReal hq0.le, ← toReal_rpow]; symm; congr 1
+      hq0).ne' ofReal_ne_top (((hgc n).2 α).sub (hWm α)).aestronglyMeasurable,
+      toReal_ofReal hq0.le, ← toReal_rpow]; symm; congr 1
     have hni : Integrable (fun z => |mixedPartial (α.1.1, α.1.2) (g n) z - W α z| ^ q)
       (weightMeasure ω) := ((((hgc n).2 α).sub (hWm α)).integrable_norm_rpow (ofReal_pos.mpr
       hq0).ne' ofReal_ne_top).congr (ae_of_all _ fun z =>
@@ -5545,9 +5546,9 @@ theorem not_admissibleWeightedSobolev_of_localBp {ω : ℝ × ℝ → ℝ} (hωm
       have hm := hx_core.2 α₁
       rwa [show mixedPartial (α₁.1.1, α₁.1.2) (fun z : ℝ × ℝ => z.1) = fun _ => (1 : ℝ) from by
         ext z; simp [mixedPartial, partialX, α₁]] at hm
-    have hlt := h1_mem.eLpNorm_lt_top
-    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top,
-      toReal_ofReal hp0.le] at hlt
+    have hlt : eLpNorm _ _ _ < ⊤ := h1_mem
+    rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top
+      h1_mem.aestronglyMeasurable, toReal_ofReal hp0.le] at hlt
     have hfn' : (weightMeasure ω) univ < ⊤ := by
       simp only [enorm_one, ENNReal.one_rpow, lintegral_const, one_mul] at hlt; by_contra htop
       rw [eq_top_iff.mpr (not_lt.mp htop), ENNReal.top_rpow_of_pos (one_div_pos.mpr hp0)] at hlt
@@ -6314,7 +6315,7 @@ theorem productWeight_exponent_trichotomy {σ : ℝ → ℝ} (hσm : Measurable 
           rw [eLpNorm_congr_ae (MemLp.coeFn_toLp _)]
           have hce : (μ univ) ^ (1 / q - 1 / p) ≠ ⊤ := ENNReal.rpow_ne_top_of_nonneg hexp_nn
             (measure_ne_top μ univ)
-          have htr := (toReal_le_toReal (hl₁ F).1.2.ne (mul_ne_top hce (Lp.eLpNorm_ne_top F))).mpr
+          have htr := (toReal_le_toReal (hl₁ F).1.ne (mul_ne_top hce (Lp.eLpNorm_ne_top F))).mpr
             (hl₁ F).2
           rwa [toReal_mul] at htr)
     let Kjet : ℝ := Cμ * (Fintype.card (MultiIndex (k - 1)) : ℝ) ^ (1 / q)
