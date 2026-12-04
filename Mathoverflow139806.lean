@@ -2229,7 +2229,10 @@ lemma ae_spikeFactor_le {s : ℝ} (hs : 0 < s) : ∀ᵐ y : ℝ, ∀ n : ℕ,
   by_cases hyr : y = ratSeq n
   · exfalso; apply hfn'
     have hterm : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) * (ofReal (|y - ratSeq n| ^ s))⁻¹ ≤
-      spikeSeries s y := by unfold spikeSeries; exact ENNReal.le_tsum n
+      spikeSeries s y := by
+        let f : ℕ → ℝ≥0∞ := fun m => ofReal ((2 : ℝ) ^ (-(s + 2) * ((m : ℝ) + 1))) *
+          (ofReal (|y - ratSeq m| ^ s))⁻¹
+        simpa only [spikeSeries, f] using ENNReal.le_tsum (f := f) n
     have hc : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) ≠ 0 := (ofReal_pos.mpr (rpow_pos_of_pos
       two_pos _)).ne'
     simp only [hyr, sub_self, abs_zero, zero_rpow hs.ne', ofReal_zero, ENNReal.inv_zero,
@@ -2238,7 +2241,10 @@ lemma ae_spikeFactor_le {s : ℝ} (hs : 0 < s) : ∀ᵐ y : ℝ, ∀ n : ℕ,
   · have hd : 0 < |y - ratSeq n| := abs_pos.mpr (sub_ne_zero.mpr hyr)
     have hds : 0 < |y - ratSeq n| ^ s := rpow_pos_of_pos hd s
     have hterm : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1))) * (ofReal (|y - ratSeq n| ^ s))⁻¹ ≤
-      spikeSeries s y := by unfold spikeSeries; exact ENNReal.le_tsum n
+      spikeSeries s y := by
+        let f : ℕ → ℝ≥0∞ := fun m => ofReal ((2 : ℝ) ^ (-(s + 2) * ((m : ℝ) + 1))) *
+          (ofReal (|y - ratSeq m| ^ s))⁻¹
+        simpa only [spikeSeries, f] using ENNReal.le_tsum (f := f) n
     have hval : ofReal ((2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1)) / |y - ratSeq n| ^ s) ≤
         spikeSeries s y := by rwa [ENNReal.ofReal_div_of_pos hds, div_eq_mul_inv]
     have htr : (2 : ℝ) ^ (-(s + 2) * ((n : ℝ) + 1)) / |y - ratSeq n| ^ s ≤
@@ -2961,7 +2967,7 @@ private lemma mlpMb {α : Type*} [MeasurableSpace α] {μ : Measure α} {p : ℝ
     MemLp g p μ) (hf : AEStronglyMeasurable f μ) {M : ℝ} (hM : ∀ z, |f z| ≤ M) : MemLp (fun z => f z
     * g z) p μ :=
   (eLpNorm_mono_ae (hf.mul hg.aestronglyMeasurable) (ae_of_all _ fun z => by
-    simp only [norm_eq_abs, abs_mul]
+    simp only [Pi.mul_apply, norm_eq_abs, abs_mul]
     exact mul_le_mul_of_nonneg_right ((hM z).trans (le_abs_self M)) (abs_nonneg _))).trans_lt
     (hg.const_mul M)
 private lemma mlpBw {ω : ℝ × ℝ → ℝ} (_hω_meas : Measurable ω) (hω0 : ∀ z, 0 ≤ ω z) (hωi : Integrable
@@ -4940,8 +4946,11 @@ private lemma l1_bound_of_localBp_rect {ω : ℝ × ℝ → ℝ} (hωm : Measura
     have hmf : MemLp (fun z => |(F : ℝ × ℝ → ℝ) z| * ω z ^ (1 / p)) (ofReal p) (volume.restrict Q)
       := by
       change eLpNorm _ _ _ < ⊤
-      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top
-        (hasm.norm.mul (hωm.pow_const _).aestronglyMeasurable).restrict, toReal_ofReal hp0.le]
+      have hsm : AEStronglyMeasurable (fun z => |(F : ℝ × ℝ → ℝ) z| * ω z ^ (1 / p))
+          (volume.restrict Q) :=
+        (hasm.norm.mul (hωm.pow_const (1 / p)).aestronglyMeasurable).restrict
+      rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr hp0).ne' ofReal_ne_top hsm,
+        toReal_ofReal hp0.le]
       refine rpow_lt_top_of_nonneg (by positivity) (ne_of_lt (lt_of_eq_of_lt
         (lintegral_congr_ae ((ae_restrict_of_ae hωp).mono fun z hz => ?_)) hint.integrableOn.2))
       dsimp; rw [enorm_eq_ofReal (mul_nonneg (abs_nonneg _) (rpow_pos_of_pos hz _).le),
@@ -5498,8 +5507,9 @@ private lemma exists_tangential_jump_jet {ω : ℝ × ℝ → ℝ} (hω0 : ∀ z
     have h1 : Tendsto (fun n => ∫ z, |mixedPartial (α.1.1, α.1.2) (g n) z - W α z| ^ q
       ∂weightMeasure ω) atTop (nhds 0) := by
       rw [show (0 : ℝ) = ∫ _, (0 : ℝ) ∂weightMeasure ω by simp]
-      refine tendsto_integral_of_dominated_convergence (fun _ => (2 * Cα α) ^ q) (fun n => (((((hgc
-        n).2 α).sub (hWm α)).1.norm.aemeasurable.pow_const q).aestronglyMeasurable))
+      refine tendsto_integral_of_dominated_convergence (fun _ => (2 * Cα α) ^ q) (fun n =>
+        ((((hgc n).2 α).sub (hWm α)).aestronglyMeasurable.norm.aemeasurable.pow_const
+          q).aestronglyMeasurable)
         (integrable_const _) (fun n => ae_of_all _ fun z => by
           rw [norm_eq_abs, abs_of_nonneg (rpow_nonneg (abs_nonneg _) q)]
           exact rpow_le_rpow (abs_nonneg _) ((abs_sub _ _).trans (by
@@ -5519,9 +5529,10 @@ private lemma exists_tangential_jump_jet {ω : ℝ × ℝ → ℝ} (hω0 : ∀ z
     have hae : (((jetOfSmooth (g n) (hgc n)).ofLp α - u.ofLp α : Lp ℝ _ _) : ℝ × ℝ → ℝ)
       =ᵐ[weightMeasure ω] fun z => mixedPartial (α.1.1, α.1.2) (g n) z - W α z := (Lp.coeFn_sub _
       _).trans ((MemLp.coeFn_toLp ((hgc n).2 α)).sub (MemLp.coeFn_toLp (hWm α)))
+    have hsm : AEStronglyMeasurable (fun z => mixedPartial (α.1.1, α.1.2) (g n) z - W α z)
+        (weightMeasure ω) := (((hgc n).2 α).sub (hWm α)).aestronglyMeasurable
     rw [Lp.norm_def, eLpNorm_congr_ae hae, eLpNorm_eq_lintegral_rpow_enorm_toReal (ofReal_pos.mpr
-      hq0).ne' ofReal_ne_top (((hgc n).2 α).sub (hWm α)).aestronglyMeasurable,
-      toReal_ofReal hq0.le, ← toReal_rpow]; symm; congr 1
+      hq0).ne' ofReal_ne_top hsm, toReal_ofReal hq0.le, ← toReal_rpow]; symm; congr 1
     have hni : Integrable (fun z => |mixedPartial (α.1.1, α.1.2) (g n) z - W α z| ^ q)
       (weightMeasure ω) := ((((hgc n).2 α).sub (hWm α)).integrable_norm_rpow (ofReal_pos.mpr
       hq0).ne' ofReal_ne_top).congr (ae_of_all _ fun z =>
